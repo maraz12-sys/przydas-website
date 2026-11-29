@@ -5,8 +5,8 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   title="Bezpieczeństwo danych"
   description="Jak Przydaś ogranicza ryzyko dla kont, danych Organizacji, plików i dostępu do informacji."
   eyebrow="Bezpieczeństwo bez marketingowych obietnic"
-  updated="29.09.2026"
-  version="2.1"
+  updated="29.11.2026"
+  version="2.2"
 >
   <div class="callout"><strong>Najważniejsze</strong><p>Żaden system internetowy nie daje „zera ryzyka”. Przydaś stosuje warstwowe zabezpieczenia i zasadę ograniczonego dostępu, a krytyczne mechanizmy są testowane także po stronie backendu, niezależnie od tego, co jest widoczne w interfejsie.</p></div>
 
@@ -36,6 +36,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 
   <h2>7. Eksport, kopie i odtwarzanie</h2>
   <p>Kopia danych Organizacji dostępna w aplikacji jest eksportem określonych danych biznesowych. Nie należy utożsamiać jej z pełną techniczną kopią całej infrastruktury ani z kopią wszystkich plików w prywatnych zasobach.</p>
+  <p>Supabase tworzy codzienne kopie bazy danych. Kopie bazy obejmują informacje o plikach zapisane w bazie. Zawartość plików z prywatnego magazynu wymaga osobnej kopii do odtworzenia.</p>
   <p>Mechanizmy eksportu, retencji, plików i odtwarzania są od siebie rozdzielone. Klient powinien pobierać ważne eksporty zgodnie z potrzebami swojej działalności i własną polityką ciągłości działania.</p>
 
   <h2>8. Sejf dokumentów i dane wysokiego ryzyka</h2>
