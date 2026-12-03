@@ -18,7 +18,9 @@ export function wireInvoiceGus(form,lookup){
    const current=()=>request===sequence&&key===identity()&&enabled()&&form.isConnected;
    const text=(tag,value,parent=output)=>{const node=form.ownerDocument.createElement(tag);node.textContent=value;parent.append(node);return node;};
    try{
-    const nip=gusNip(input(prefix+'Nip').value),result=await lookup(nip);
+    let nip;
+    try{nip=gusNip(input(prefix+'Nip').value);}catch(error){text('p',error.message);return;}
+    const result=await lookup(nip);
     if(!current())return;
     if(result?.source!=='GUS REGON'||result.nip!==nip||!Array.isArray(result.companies))throw Error('Nie udało się potwierdzić danych z GUS. Spróbuj ponownie.');
     const rows=result.companies.filter(row=>row?.nip===nip);
@@ -35,7 +37,7 @@ export function wireInvoiceGus(form,lookup){
       applied=false;sequence++;output.replaceChildren();text('p','Dane uzupełnione. Sprawdź formularz przed wysłaniem.');syncButton();
      });
     }
-   }catch(error){if(current())text('p',error?.message||'GUS jest chwilowo niedostępny. Wpisz dane ręcznie.');}
+   }catch{if(current())text('p','Nie udało się pobrać danych z GUS. Wpisz dane '+(prefix==='buyer'?'nabywcy':'odbiorcy')+' ręcznie lub za chwilę wybierz „Pobierz z GUS”.');}
    finally{if(request===sequence){loading=false;syncButton();}}
   });
   function syncButton(){button.textContent='Pobierz z GUS';button.disabled=!enabled()||!input(prefix+'Nip')?.value?.trim()||loading;}

@@ -180,6 +180,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       const successOverlay = document.getElementById('success-overlay');
       const successAction = document.getElementById('success-action');
       let formData = null;
+      let checkingSubmission = false;
 
       const esc = (value='') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       const fmtDate = value => { if(!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d); };
@@ -243,8 +244,12 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         .map(item=>item.field);
       const callApi = async payload => {
         const response = await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',cache:'no-store',...(payload.action==='gus_lookup'?{signal:AbortSignal.timeout(20000)}:{})});
-        const data = await response.json().catch(()=>({ok:false,message:'Nieprawidłowa odpowiedź serwera.'}));
-        if(!response.ok || data.ok===false) throw new Error(data.message || 'Nie udało się obsłużyć formularza.');
+        const data = await response.json();
+        if(!response.ok || data?.ok!==true){
+          const error=new Error(data?.message || 'Nie udało się obsłużyć formularza.');
+          error.status=response.status;error.code=data?.code;error.rejected=data?.ok===false && [400,403,404,409,410,413,422,429].includes(response.status);
+          throw error;
+        }
         return data;
       };
       const hideSuccessModal = () => { successOverlay.hidden=true;document.body.classList.remove('modal-open'); };
@@ -387,9 +392,25 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         wireTimeDefaults(form);
         form.addEventListener('submit',submitForm);
       };
+      const checkSubmission = async (form,button,errorBox) => {
+        button.disabled=true;
+        form.setAttribute('aria-busy','true');
+        button.textContent='Sprawdzanie stanu…';
+        try{
+          const data=await callApi({action:'get',token});
+          if(data.completed===true || data.submitted===true){
+            for(const control of form.elements)control.disabled=true;
+            button.textContent='Formularz wysłany';errorBox.replaceChildren();showSuccessModal();return;
+          }
+        }catch{/* The read could not confirm the previous submission. Keep the entered answers. */}
+        button.disabled=false;button.textContent='Sprawdź stan formularza';
+        errorBox.innerHTML='<div class="error" role="alert">Nie mamy potwierdzenia wysłania formularza. Twoje dane są nadal w tym oknie. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.</div>';
+      };
       const submitForm = async event => {
         event.preventDefault();
         const form=event.currentTarget,button=form.querySelector('.submit'),errorBox=document.getElementById('form-error');
+        if(button.disabled)return;
+        if(checkingSubmission){try{await checkSubmission(form,button,errorBox);}finally{form.removeAttribute('aria-busy');}return;}
         let invoiceAnswers;
         try{invoiceAnswers=readInvoiceAnswers(form)}catch(error){errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;return;}
         if(!form.reportValidity()) return;
@@ -402,17 +423,32 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         Object.assign(answers,invoiceAnswers,readPackageIdentity(form));
         button.disabled=true;button.textContent='Wysyłanie…';errorBox.innerHTML='';form.setAttribute('aria-busy','true');
         try{
-          await callApi({action:'submit',token,answers});
+          const result=await callApi({action:'submit',token,answers});
+          if(result.submitted===false)throw new Error();
           for(const control of form.elements)control.disabled=true;
           button.textContent='Formularz wysłany';
           showSuccessModal();
         }
-        catch(error){errorBox.innerHTML=`<div class="error">${esc(error.message||'Nie udało się wysłać formularza.')}</div>`;button.disabled=false;button.textContent='Wyślij formularz →';}
+        catch(error){
+          if(error.rejected){errorBox.innerHTML=`<div class="error" role="alert">${esc(error.message)}</div>`;button.disabled=false;button.textContent='Wyślij formularz →';}
+          else{
+            checkingSubmission=true;button.formNoValidate=true;
+            for(const control of form.elements)if(control!==button)control.disabled=true;
+            await checkSubmission(form,button,errorBox);
+          }
+        }
         finally{form.removeAttribute('aria-busy');}
       };
       (async()=>{
-        if(token.length<30){showState('Nieprawidłowy link','Napisz do nas, a wyślemy Ci nowy link do formularza.');return;}
-        try{renderForm(await callApi({action:'get',token}));}catch(error){showState('Formularz jest niedostępny',error.message||'Link wygasł lub został unieważniony.');}
+        if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link do formularza.');return;}
+        try{renderForm(await callApi({action:'get',token}));}catch(error){
+          const accessMessage=error.status!==429 && !(error.status>=500) && ['Brak uprawnień do formularza.','Link wygasł.','Link został unieważniony.'].includes(error.message);
+          if(accessMessage || (error.rejected && (error.code==='expired'||error.code==='cancelled'||error.status===404))){
+            const detail=accessMessage?error.message+' ':'';
+            showState('Formularz jest niedostępny',detail+'Poproś organizatora o nowy link do formularza.');
+          }
+          else showState('Nie udało się wczytać formularza','Sprawdź połączenie z internetem i odśwież stronę.');
+        }
       })();
     </script>
   </body>

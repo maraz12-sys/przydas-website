@@ -1,5 +1,5 @@
 const messages = {
-  invalid: 'Link jest nieprawidłowy lub wygasł. Otwórz najnowszą wiadomość od Przydasia.',
+  invalid: 'Link jest nieprawidłowy lub wygasł. Otwórz najnowszą wiadomość od Przydasia. Jeśli to już najnowsza wiadomość, wybierz „Kontakt z Przydasiem”.',
   retry: 'Nie udało się teraz połączyć z Przydasiem. Spróbuj ponownie za chwilę.',
   activated: 'Dodatkowe 30 dni dostępu do Przydasia jest już aktywne.',
   already_active: 'Dodatkowy dostęp do Przydasia jest już aktywny.',

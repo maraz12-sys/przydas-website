@@ -14,10 +14,43 @@ const token=location.hash.slice(1);
 // Fragment tokens are not sent to hosting logs or referrers. Clear the address after reading.
 history.replaceState(null,'',location.pathname);
 const api='https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/ankieta-klienta-publiczna';
-async function call(action:string,answers?:Record<string,unknown>){const res=await fetch(api,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...(answers?{answers}:{})}),signal:AbortSignal.timeout(20000)});const d=await res.json();if(!res.ok||!d.ok)throw new Error(d.message||'Nie udało się otworzyć ankiety. Spróbuj ponownie.');return d;}
+class SurveyRejection extends Error {
+  status:number;
+  constructor(status:number,message:string){super(message);this.status=status;}
+}
+async function call(action:string,answers?:Record<string,unknown>){
+  const res=await fetch(api,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...(answers?{answers}:{})}),signal:AbortSignal.timeout(20000)});
+  const data=await res.json();
+  if(!res.ok||data?.ok!==true){
+    if(data?.ok===false && [400,403,404,409,410,413,422,429].includes(res.status))throw new SurveyRejection(res.status,data.message||'Nie udało się zapisać odpowiedzi.');
+    throw new Error();
+  }
+  return data;
+}
+async function checkSubmission(){
+  try{if((await call('get')).submitted===true)return;}catch{/* Keep the original answers while the outcome is unknown. */}
+  throw Object.assign(new Error('Nie mamy potwierdzenia zapisu odpowiedzi. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.'),{checkOnly:true});
+}
 function note(text:string){const p=document.createElement('p');p.className='status-note';p.setAttribute('role','status');p.textContent=text;host.replaceChildren(p);}
 if(!/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(token))note('Otwórz ponownie link do ankiety z wiadomości e-mail.');
-else call('get').then(data=>{void brandingReady.then(branding=>branding?.applyFormBranding({...data,organization_name:data.organization_logo?.organizationName||''},document));if(data.submitted){host.replaceChildren(surveyCopy(document,data.thanks||'Dziękujemy. Odpowiedź została już zapisana.','cs-copy status-note'));return}mountSurvey(host,{schema:data.definition,eventLabel:data.eventLabel,privacy:data.privacy,onSubmit:async answers=>{await call('submit',answers)}})}).catch(e=>note(e.message||'Nie udało się wczytać ankiety. Otwórz ponownie link z wiadomości.'));
+else call('get').then(data=>{
+  void brandingReady.then(branding=>branding?.applyFormBranding({...data,organization_name:data.organization_logo?.organizationName||''},document));
+  if(data.submitted){
+    host.replaceChildren(surveyCopy(document,data.thanks||'Dziękujemy. Odpowiedź została już zapisana.','cs-copy status-note'));
+    return;
+  }
+  mountSurvey(host,{
+    schema:data.definition,eventLabel:data.eventLabel,privacy:data.privacy,
+    onSubmit:async answers=>{
+      try{if((await call('submit',answers)).submitted!==true)throw new Error();}
+      catch(error){if(error instanceof SurveyRejection)throw error;await checkSubmission();}
+    },
+    onCheckSubmission:checkSubmission,
+  });
+}).catch(error=>{
+  const invalid=error instanceof SurveyRejection && error.message==='Link jest nieważny lub wygasł.';
+  note(invalid?'Link jest nieważny lub wygasł. Otwórz najnowszą wiadomość od organizatora lub poproś o nowy link.':'Nie udało się wczytać ankiety. Gdy odzyskasz połączenie, ponownie otwórz link z wiadomości od organizatora.');
+});
 </script>
 <style is:global>html{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f3f8f5;color:#17251f}body{margin:0}main{max-width:860px;margin:30px auto;padding:0 16px 50px}.survey-topbar{max-width:820px;margin:0 auto 24px}.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-size:22px;font-weight:750}.brand span{color:#087f53;margin-left:-8px}.brand img{object-fit:contain}.organization-brand img{display:block;max-width:min(240px,60vw);max-height:72px;object-fit:contain}.platform-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;color:#68776f;font-size:10px;text-decoration:none}.platform-footer img{width:18px;height:18px}.brand[hidden],.organization-brand[hidden],.platform-footer[hidden]{display:none}.status-note{padding:24px;border:1px solid #d8e5df;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.status-note a{color:#087f53;text-decoration:underline;text-underline-offset:3px}.status-note a:focus-visible{outline:3px solid #087f53;outline-offset:3px}@media(prefers-color-scheme:dark){html{background:#0d1419;color:#edf3f7}.status-note{border-color:#354952}.status-note a{color:#73deb0}.platform-footer{color:#adbdc6}}</style>
 </body></html>

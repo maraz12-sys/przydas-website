@@ -32,33 +32,48 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
     function state(title, text, ok=false) {
       app.innerHTML = `<section class="state">${ok?'<div class="okmark">✓</div>':''}<h1>${esc(title)}</h1><p>${esc(text)}</p></section>`;
     }
+    const readFailure = () => state('Nie udało się teraz wczytać ustaleń','Za chwilę odśwież tę stronę.');
+    function linkState(data, status) {
+      if (status === 429 || status >= 500) return false;
+      if (data?.ok === true && data.status === 'potwierdzone') {state('Rezerwacja jest potwierdzona','Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);return true;}
+      if (data?.code === 'price_changed') {state('Cena została zmieniona','Poproś organizatora o nowe potwierdzenie.');return true;}
+      if (data?.code === 'missing_amount') {state('Brakuje ustalonej kwoty','Poproś organizatora o uzupełnienie ceny i nowe potwierdzenie.');return true;}
+      if (data?.code === 'expired') {state('Link do potwierdzenia wygasł','Poproś osobę, która wysłała Ci ustalenia, o nowy link.');return true;}
+      if (data?.ok === false && (status === 404 || status === 410)) {state('Ten link do potwierdzenia już nie działa','Poproś osobę, która wysłała Ci ustalenia, o nowy link.');return true;}
+      return false;
+    }
+    function request(action) {
+      return fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action,token,...(action==='confirm'?{statement_accepted:true}:{})}),credentials:'omit',cache:'no-store'});
+    }
     async function load() {
-      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link jest nieprawidłowy lub wygasł','Napisz do nas, a wyślemy Ci nowy link do potwierdzenia.');
+      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link do potwierdzenia już nie działa','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link.');
       try {
-        const res = await fetch(api, {method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action:'get',token}),credentials:'omit',cache:'no-store'});
-        const data = await res.json().catch(()=>({}));
-        if(data.code==='price_changed')return state('Cena została zmieniona','Poproś organizatora o nowe potwierdzenie.');
-        if (!res.ok || !data.ok) return state(data.status==='potwierdzone'?'Rezerwacja jest potwierdzona':'Ten link nie jest już aktywny', data.status==='potwierdzone'?'Dziękujemy. Ostateczne potwierdzenie zostało zapisane.':'Napisz do nas, a wyślemy Ci aktualny link.', data.status==='potwierdzone');
-        if (data.status === 'potwierdzone') return state('Rezerwacja jest potwierdzona','Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);
+        const res = await request('get');
+        const data = await res.json();
+        if (linkState(data,res.status)) return;
+        if (!res.ok || data?.ok !== true || data.status !== 'oczekuje') return readFailure();
         const rows = Object.entries(data.display || {}).filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='').map(([k,v])=>`<div class="row"><small>${esc(data.display_labels?.[k]||labels[k]||k)}</small><strong>${esc(v)}</strong></div>`).join('');
         app.innerHTML = `<section class="head"><span class="pill">Ostateczne potwierdzenie</span><h1>Sprawdź i potwierdź ustalenia</h1><p>Poniżej widzisz nasze wspólne ustalenia dotyczące wydarzenia. Sprawdź je spokojnie. Jeśli coś się zmieniło albo coś się nie zgadza, nie potwierdzaj tej wersji - skontaktuj się z nami, poprawimy szczegóły i wyślemy nowe potwierdzenie.</p></section><section class="details">${rows}</section><form class="actions" id="form"><label class="consent"><input id="accepted" type="checkbox" required><span><strong>Potwierdzam wszystkie powyższe ustalenia.</strong><br>${esc(data.confirmation_statement||'Potwierdzam, że wszystkie powyższe dane, zakres, kwota i pozostałe ustalenia są zgodne z naszymi ustaleniami. Akceptuję je jako podstawę realizacji wydarzenia. Wszelkie późniejsze zmiany wymagają ponownego potwierdzenia.')}</span></label><button id="submit" type="submit" disabled>Potwierdzam wszystkie powyższe ustalenia</button><p class="note">Po zatwierdzeniu zapisujemy datę potwierdzenia, treść oświadczenia oraz dokładną wersję danych widoczną powyżej. Każda późniejsza zmiana wymaga nowej prośby o potwierdzenie.</p></form>`;
         const checkbox=document.getElementById('accepted'), button=document.getElementById('submit'), form=document.getElementById('form');
+        let checkingOnly=false;
         checkbox.addEventListener('change',()=>button.disabled=!checkbox.checked);
         form.addEventListener('submit',async(e)=>{
-          e.preventDefault(); if(!checkbox.checked)return;
-          button.disabled=true; button.innerHTML='<span class="button-spinner"></span>Zapisywanie potwierdzenia…';
+          e.preventDefault(); if(button.disabled || !checkbox.checked)return;
+          button.disabled=true; checkbox.disabled=true;
+          button.textContent=checkingOnly?'Sprawdzanie stanu…':'Zapisywanie potwierdzenia…';
           try {
-            const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action:'confirm',token,statement_accepted:true}),credentials:'omit',cache:'no-store'});
-            const d=await r.json().catch(()=>({}));
-            if(!r.ok||!d.ok) throw new Error(d.message||'Nie udało się zapisać potwierdzenia.');
+            const r=await request(checkingOnly?'get':'confirm');
+            const d=await r.json();
+            if ((checkingOnly || !r.ok || d?.ok!==true) && linkState(d,r.status)) return;
+            if(!r.ok || d?.ok!==true || checkingOnly) throw new Error();
             state('Rezerwacja potwierdzona','Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);
             history.replaceState({},'',location.pathname);
           } catch(err) {
-            button.disabled=false; button.textContent='Spróbuj ponownie';
-            let p=form.querySelector('.form-error'); if(!p){p=document.createElement('p');p.className='form-error';form.appendChild(p)} p.textContent=err?.message||'Nie udało się zapisać potwierdzenia.';
+            checkingOnly=true;button.disabled=false;button.textContent='Sprawdź stan potwierdzenia';
+            let p=form.querySelector('.form-error'); if(!p){p=document.createElement('p');p.className='form-error';form.appendChild(p)} p.setAttribute('role','alert');p.textContent='Nie mamy potwierdzenia zapisu. Sprawdź stan potwierdzenia lub skontaktuj się z organizatorem.';
           }
         });
-      } catch { state('Nie udało się wczytać potwierdzenia','Sprawdź połączenie z internetem i spróbuj ponownie za chwilę.'); }
+      } catch { readFailure(); }
     }
     load();
   </script>
