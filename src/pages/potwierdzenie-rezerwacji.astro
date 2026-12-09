@@ -33,19 +33,27 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
       app.innerHTML = `<section class="state">${ok?'<div class="okmark">✓</div>':''}<h1>${esc(title)}</h1><p>${esc(text)}</p></section>`;
     }
     const readFailure = () => state('Nie udało się teraz wczytać ustaleń','Za chwilę odśwież tę stronę.');
-    function linkState(data, status) {
+    function showConfirmed(title='Rezerwacja potwierdzona') {
+      state(title,'Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);
+      history.replaceState({reservationConfirmed:true},'',location.pathname);
+    }
+    function linkState(data, status, submittedNow=false) {
       if (status === 429 || status >= 500) return false;
-      if (data?.ok === true && data.status === 'potwierdzone') {state('Rezerwacja jest potwierdzona','Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);return true;}
+      if (data?.ok === true && data.status === 'potwierdzone') {showConfirmed('Rezerwacja jest potwierdzona');return true;}
       if (data?.code === 'price_changed') {state('Cena została zmieniona','Poproś organizatora o nowe potwierdzenie.');return true;}
       if (data?.code === 'missing_amount') {state('Brakuje ustalonej kwoty','Poproś organizatora o uzupełnienie ceny i nowe potwierdzenie.');return true;}
-      if (data?.code === 'expired') {state('Link do potwierdzenia wygasł','Poproś osobę, która wysłała Ci ustalenia, o nowy link.');return true;}
-      if (data?.ok === false && (status === 404 || status === 410)) {state('Ten link do potwierdzenia już nie działa','Poproś osobę, która wysłała Ci ustalenia, o nowy link.');return true;}
+      if (data?.code === 'expired' || (data?.ok === false && (status === 404 || status === 410))) {
+        const title=data?.code === 'expired'?'Link do potwierdzenia wygasł':'Ten link do potwierdzenia już nie działa';
+        const next=submittedNow&&data?.code==='expired'?'Ta próba potwierdzenia nie została zapisana. Poproś organizatora o nowy link i sprawdź aktualne ustalenia.':'Poproś organizatora o sprawdzenie stanu potwierdzenia i nowy link.';
+        state(title,next);return true;
+      }
       return false;
     }
     function request(action) {
       return fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action,token,...(action==='confirm'?{statement_accepted:true}:{})}),credentials:'omit',cache:'no-store'});
     }
     async function load() {
+      if(!token&&history.state?.reservationConfirmed===true){showConfirmed();return;}
       if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link do potwierdzenia już nie działa','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link.');
       try {
         const res = await request('get');
@@ -64,12 +72,12 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
           try {
             const r=await request(checkingOnly?'get':'confirm');
             const d=await r.json();
-            if ((checkingOnly || !r.ok || d?.ok!==true) && linkState(d,r.status)) return;
+            if ((checkingOnly || !r.ok || d?.ok!==true) && linkState(d,r.status,!checkingOnly)) return;
             if(!r.ok || d?.ok!==true || checkingOnly) throw new Error();
-            state('Rezerwacja potwierdzona','Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);
-            history.replaceState({},'',location.pathname);
+            showConfirmed();
           } catch(err) {
             checkingOnly=true;button.disabled=false;button.textContent='Sprawdź stan potwierdzenia';
+            if(document.activeElement===document.body)button.focus();
             let p=form.querySelector('.form-error'); if(!p){p=document.createElement('p');p.className='form-error';form.appendChild(p)} p.setAttribute('role','alert');p.textContent='Nie mamy potwierdzenia zapisu. Sprawdź stan potwierdzenia lub skontaktuj się z organizatorem.';
           }
         });
@@ -81,7 +89,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
 </html>
 <style is:global>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#273244;background:#f3f8f5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px}.card{width:min(620px,100%);background:#fff;border:1px solid #dfe7e3;border-radius:18px;box-shadow:0 18px 50px rgba(15,23,42,.08);overflow:hidden}.head{padding:28px 26px 12px;text-align:center}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eaf7f0;color:#087f53;font-size:12px;font-weight:800}h1{font-size:25px;line-height:1.25;margin:14px 0 7px;color:#162033}.head p,.state p{margin:0;color:#687588;font-size:14px;line-height:1.55}.details{margin:14px 26px 0;border:1px solid #e1ebe5;border-radius:12px;overflow:hidden}.row{padding:11px 14px;border-bottom:1px solid #edf2ef}.row:last-child{border-bottom:0}.row small{display:block;color:#8a96a6;font-size:10px;font-weight:800;text-transform:uppercase}.row strong{display:block;margin-top:3px;color:#344054;font-size:13px;line-height:1.5}.actions{padding:22px 26px 28px;text-align:center}.actions button{width:100%;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;background:#159447;color:#fff;font-weight:850;font-size:14px;cursor:pointer}.actions button:disabled{opacity:.55;cursor:not-allowed}.consent{margin:0 0 14px;padding:14px;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:flex-start;border:1px solid #d9e6df;border-radius:11px;background:#f8fbf9;text-align:left;cursor:pointer}.consent input{width:18px;height:18px;margin:1px 0 0;accent-color:#159447}.consent span{color:#344054;font-size:12px;line-height:1.55}.consent strong{color:#162033}.note{margin:12px 0 0;color:#8a96a6;font-size:11px;line-height:1.5}.state{padding:38px 26px;text-align:center}.okmark{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#eaf7f0;color:#159447;font-size:28px;font-weight:900}.spinner,.button-spinner{display:inline-block;border-radius:50%;border:3px solid #dce9e1;border-top-color:#159447;animation:spin .8s linear infinite}.spinner{width:34px;height:34px}.button-spinner{width:17px;height:17px;border-width:2px;border-color:rgba(255,255,255,.35);border-top-color:#fff}.form-error{margin:12px 0 0;color:#b42318;font-size:12px}.state .spinner+h1{margin-top:18px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:640px){body{padding:12px}.card{border-radius:14px}.head{padding:22px 18px 10px}.details{margin:12px 18px 0}.actions{padding:18px}.state{padding:30px 18px}h1{font-size:22px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px}.card{width:min(620px,100%);background:#fff;border:1px solid #dfe7e3;border-radius:18px;box-shadow:0 18px 50px rgba(15,23,42,.08);overflow:hidden}.head{padding:28px 26px 12px;text-align:center}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eaf7f0;color:#087f53;font-size:12px;font-weight:800}h1{font-size:25px;line-height:1.25;margin:14px 0 7px;color:#162033}.head p,.state p{margin:0;color:#687588;font-size:14px;line-height:1.55}.details{margin:14px 26px 0;border:1px solid #e1ebe5;border-radius:12px;overflow:hidden}.row{padding:11px 14px;border-bottom:1px solid #edf2ef}.row:last-child{border-bottom:0}.row small{display:block;color:#8a96a6;font-size:10px;font-weight:800;text-transform:uppercase}.row strong{display:block;margin-top:3px;color:#344054;font-size:13px;line-height:1.5}.actions{padding:22px 26px 28px;text-align:center}.actions button{width:100%;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;background:#159447;color:#fff;font-weight:600;font-size:14px;cursor:pointer}.actions button:disabled{opacity:.55;cursor:not-allowed}.consent{margin:0 0 14px;padding:14px;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:flex-start;border:1px solid #d9e6df;border-radius:11px;background:#f8fbf9;text-align:left;cursor:pointer}.consent input{width:18px;height:18px;margin:1px 0 0;accent-color:#159447}.consent span{color:#344054;font-size:12px;line-height:1.55}.consent strong{color:#162033}.note{margin:12px 0 0;color:#526174;font-size:12px;line-height:1.5}.state{padding:38px 26px;text-align:center}.okmark{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#eaf7f0;color:#159447;font-size:28px;font-weight:900}.spinner,.button-spinner{display:inline-block;border-radius:50%;border:3px solid #dce9e1;border-top-color:#159447;animation:spin .8s linear infinite}.spinner{width:34px;height:34px}.button-spinner{width:17px;height:17px;border-width:2px;border-color:rgba(255,255,255,.35);border-top-color:#fff}.form-error{margin:12px 0 0;color:#b42318;font-size:12px}.state .spinner+h1{margin-top:18px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:640px){body{padding:12px}.card{border-radius:14px}.head{padding:22px 18px 10px}.details{margin:12px 18px 0}.actions{padding:18px}.state{padding:30px 18px}h1{font-size:22px}}
 @media(prefers-color-scheme:dark){
   :root{color:#e7edf2;background:#0d1318}
   body{background:#0d1318}

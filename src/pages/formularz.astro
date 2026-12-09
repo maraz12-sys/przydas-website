@@ -76,7 +76,8 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .field[hidden]{display:none!important}
       .category-filter-wrap{min-width:0}.category-filter-wrap.field-wide{grid-column:1/-1}.category-filter-wrap[hidden]{display:none!important}
       .field>span{display:flex;align-items:center;gap:5px;color:#34453c;font-size:12px;font-weight:780}
-      .field-hint{margin-top:-1px;color:#7b8a82;font-size:10px;line-height:1.5}
+      .field-hint{margin-top:-1px;color:#53675c;font-size:12px;line-height:1.5}
+      @media(prefers-color-scheme:dark){.field-hint{color:#aeccc0}}
       .field em{font-style:normal;color:var(--danger);font-weight:900}
       .field input,.field textarea,.field select{
         width:100%;
@@ -404,6 +405,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           }
         }catch{/* The read could not confirm the previous submission. Keep the entered answers. */}
         button.disabled=false;button.textContent='Sprawdź stan formularza';
+        if(document.activeElement===document.body)button.focus();
         errorBox.innerHTML='<div class="error" role="alert">Nie mamy potwierdzenia wysłania formularza. Twoje dane są nadal w tym oknie. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.</div>';
       };
       const submitForm = async event => {
@@ -430,7 +432,13 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           showSuccessModal();
         }
         catch(error){
-          if(error.rejected){errorBox.innerHTML=`<div class="error" role="alert">${esc(error.message)}</div>`;button.disabled=false;button.textContent='Wyślij formularz →';}
+          if(error.rejected){
+            const inactive=['expired','cancelled','not_found'].includes(error.code)||error.status===404||error.status===410;
+            const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.':error.message;
+            errorBox.innerHTML=`<div class="error" role="alert" tabindex="-1">${esc(message)}</div>`;
+            if(inactive){button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
+            else {button.disabled=false;button.textContent='Wyślij formularz →';}
+          }
           else{
             checkingSubmission=true;button.formNoValidate=true;
             for(const control of form.elements)if(control!==button)control.disabled=true;
