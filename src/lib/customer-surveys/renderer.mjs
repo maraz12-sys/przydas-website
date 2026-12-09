@@ -20,7 +20,7 @@ export function surveyCopy(doc,text,className='cs-copy'){
 }
 // The editor preview and the public page use this exact renderer.
 export function mountSurvey(container,{schema,eventLabel='',privacy=null,onSubmit,onCheckSubmission,preview=false}){
-  const doc=container.ownerDocument,answers={},fields=new Map();let disposed=false,busy=false,checkOnly=false;
+  const doc=container.ownerDocument,answers={},fields=new Map();let disposed=false,busy=false,checkOnly=false,linkUnavailable=false;
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const root=el('section','customer-survey'),heading=el('h2','',schema.title),form=el('form');form.noValidate=true;
   root.append(heading);
@@ -56,15 +56,27 @@ export function mountSurvey(container,{schema,eventLabel='',privacy=null,onSubmi
   const status=el('p','cs-error');status.setAttribute('role','status');
   const submit=el('button','cs-primary',preview?'Sprawdź ankietę w podglądzie':'Wyślij odpowiedzi');submit.type='submit';form.append(status,submit);root.insertBefore(form,root.querySelector('.cs-privacy'));
   form.addEventListener('submit',async event=>{
-    event.preventDefault();if(busy||disposed)return;status.className='cs-error';
+    event.preventDefault();if(busy||disposed||linkUnavailable)return;status.className='cs-error';
     const result=checkOnly?{ok:true,errors:{},answers}:validateAnswers(schema,answers);
     for(const [id,f] of fields){f.error.textContent=result.errors[id]||'';f.controls.forEach(c=>c.setAttribute('aria-invalid',result.errors[id]?'true':'false'));}
     if(!result.ok){status.textContent='Sprawdź wyróżnione pola.';const first=[...fields.values()].find(f=>f.error.textContent);first?.controls[0]?.focus();return;}
     if(preview){status.className='cs-success';status.textContent='Podgląd: odpowiedzi są poprawne. Niczego nie zapisano ani nie wysłano.';return;}
     busy=true;for(const f of fields.values())for(const control of f.controls)control.disabled=true;form.setAttribute('aria-busy','true');submit.disabled=true;submit.textContent=checkOnly?'Sprawdzanie stanu…':'Zapisywanie…';status.textContent='';
     try{if(checkOnly)await onCheckSubmission();else await onSubmit(result.answers);if(disposed)return;form.replaceChildren(el('h3','','Dziękujemy za odpowiedź'),surveyCopy(doc,schema.thanks||'Twoja ankieta została zapisana.'));form.tabIndex=-1;form.focus();}
-    catch(e){if(e?.checkOnly&&onCheckSubmission)checkOnly=true;if(!disposed)status.textContent=e?.message||'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.';}
-    finally{busy=false;form.removeAttribute('aria-busy');for(const f of fields.values())for(const control of f.controls)control.disabled=checkOnly;submit.disabled=false;submit.textContent=checkOnly?'Sprawdź stan ankiety':'Wyślij odpowiedzi';}
+    catch(e){
+      if(e?.checkOnly&&onCheckSubmission)checkOnly=true;
+      if(e?.linkUnavailable)linkUnavailable=true;
+      if(!disposed){
+        status.textContent=e?.message||'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.';
+        if(linkUnavailable){status.tabIndex=-1;status.focus();}
+      }
+    }
+    finally{
+      busy=false;form.removeAttribute('aria-busy');
+      for(const f of fields.values())for(const control of f.controls)control.disabled=checkOnly||linkUnavailable;
+      submit.disabled=linkUnavailable;
+      submit.textContent=linkUnavailable?'Link wygasł':checkOnly?'Sprawdź stan ankiety':'Wyślij odpowiedzi';
+    }
   });
   container.replaceChildren(root);update();
   return ()=>{disposed=true;root.remove();};

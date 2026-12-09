@@ -11,12 +11,20 @@ import '../lib/customer-surveys/survey.css';
 const brandingReady=import(/* @vite-ignore */ '/form-logo.mjs').catch(()=>null);
 const host=document.getElementById('survey-host')!;
 const token=location.hash.slice(1);
-// Fragment tokens are not sent to hosting logs or referrers. Clear the address after reading.
-history.replaceState(null,'',location.pathname);
+const wasSubmitted=!token&&history.state?.customerSurveySubmitted===true;
+// Keep only a generic receipt in the current history entry. Never store the link or answers here.
+history.replaceState(wasSubmitted?{customerSurveySubmitted:true}:null,'',location.pathname);
+function rememberSubmission(){history.replaceState({customerSurveySubmitted:true},'',location.pathname);}
 const api='https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/ankieta-klienta-publiczna';
 class SurveyRejection extends Error {
   status:number;
-  constructor(status:number,message:string){super(message);this.status=status;}
+  readonly linkUnavailable:boolean;
+  constructor(status:number,message:string){
+    const linkUnavailable=status===410||message==='Link jest nieważny lub wygasł.';
+    super(linkUnavailable?'Nie zapisaliśmy odpowiedzi. Poproś organizatora o nowy link do ankiety.':message);
+    this.status=status;
+    this.linkUnavailable=linkUnavailable;
+  }
 }
 async function call(action:string,answers?:Record<string,unknown>){
   const res=await fetch(api,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...(answers?{answers}:{})}),signal:AbortSignal.timeout(20000)});
@@ -28,27 +36,34 @@ async function call(action:string,answers?:Record<string,unknown>){
   return data;
 }
 async function checkSubmission(){
-  try{if((await call('get')).submitted===true)return;}catch{/* Keep the original answers while the outcome is unknown. */}
+  try{
+    if((await call('get')).submitted===true){rememberSubmission();return;}
+  }catch{/* Keep the original answers while the outcome is unknown. */}
   throw Object.assign(new Error('Nie mamy potwierdzenia zapisu odpowiedzi. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.'),{checkOnly:true});
 }
 function note(text:string){const p=document.createElement('p');p.className='status-note';p.setAttribute('role','status');p.textContent=text;host.replaceChildren(p);}
-if(!/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(token))note('Otwórz ponownie link do ankiety z wiadomości e-mail.');
+if(wasSubmitted)note('Dziękujemy. Odpowiedź została już zapisana.');
+else if(!/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(token))note('Otwórz ponownie link do ankiety z wiadomości e-mail.');
 else call('get').then(data=>{
   void brandingReady.then(branding=>branding?.applyFormBranding({...data,organization_name:data.organization_logo?.organizationName||''},document));
   if(data.submitted){
+    rememberSubmission();
     host.replaceChildren(surveyCopy(document,data.thanks||'Dziękujemy. Odpowiedź została już zapisana.','cs-copy status-note'));
     return;
   }
   mountSurvey(host,{
     schema:data.definition,eventLabel:data.eventLabel,privacy:data.privacy,
     onSubmit:async answers=>{
-      try{if((await call('submit',answers)).submitted!==true)throw new Error();}
+      try{
+        if((await call('submit',answers)).submitted!==true)throw new Error();
+        rememberSubmission();
+      }
       catch(error){if(error instanceof SurveyRejection)throw error;await checkSubmission();}
     },
     onCheckSubmission:checkSubmission,
   });
 }).catch(error=>{
-  const invalid=error instanceof SurveyRejection && error.message==='Link jest nieważny lub wygasł.';
+  const invalid=error instanceof SurveyRejection && error.linkUnavailable;
   note(invalid?'Link jest nieważny lub wygasł. Otwórz najnowszą wiadomość od organizatora lub poproś o nowy link.':'Nie udało się wczytać ankiety. Gdy odzyskasz połączenie, ponownie otwórz link z wiadomości od organizatora.');
 });
 </script>
