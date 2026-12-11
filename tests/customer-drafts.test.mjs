@@ -91,7 +91,8 @@ async function open(kind, server, options = {}) {
       const call=JSON.parse(init.body);
       calls.push(call);
       assert.ok(['get','submit'].includes(call.action),'the site API never receives a draft or code');
-      return reply(call.action==='get'?setup.data:{ok:true,submitted:true});
+      const result = await options.siteReply?.(call);
+      return result ?? reply(call.action==='get'?setup.data:{ok:true,submitted:true});
     },
   });
   const extracted = kind==='form'
@@ -267,6 +268,57 @@ for (const kind of Object.keys(setups)) {
           assert.match(page.win.document.body.textContent,/został już przekazany|Dziękujemy za udział/);
         }
         assert.deepEqual(page.calls.map(call=>call.action),['get']);
+      } finally { page.close(); }
+    }
+  });
+
+  test(kind+': normal submit keeps the issued draft code copyable until a receipt is confirmed', async () => {
+    for (const mode of ['expired','uncertain']) {
+      const server=mockServer(kind);
+      let confirmed=false;
+      const page=await open(kind,server,{siteReply:call=>{
+        if(call.action==='submit'){
+          if(mode==='expired')return reply({ok:false,code:'expired'},410);
+          throw new Error('test response lost');
+        }
+        if(confirmed)return reply({ok:true,completed:true,submitted:true});
+      }});
+      try{
+        page.writeNotes('Zapisany wpis próbny');
+        await page.save();
+        const code=page.draftCode();
+        assert.match(code,/^[a-f0-9]{32}$/);
+        assert.equal(page.copied(),'');
+        page.writeNotes('Dodatkowe dane w tej karcie');
+        const submit=page.select('button[type="submit"]');
+        submit.click();
+        await tick();
+        assert.equal(page.notes(),'Dodatkowe dane w tej karcie');
+        assert.equal(page.draftCode(),code);
+        assert.equal(page.select('.draft-code').hidden,false);
+        assert.equal(page.button('Zapisz szkic').disabled,true);
+        assert.equal(page.button('Wznów wypełnianie').disabled,true);
+        assert.equal(page.button('Skopiuj kod').disabled,false);
+        assert.equal(page.select('.draft-code input').disabled,false);
+        page.button('Skopiuj kod').click();
+        await tick();
+        assert.equal(page.copied(),code);
+        assert.deepEqual(server.calls.map(call=>call.action),['draft_save']);
+
+        if(mode==='expired'){
+          assert.equal(submit.disabled,true);
+          submit.click();
+          assert.deepEqual(page.calls.map(call=>call.action),['get','submit']);
+        } else {
+          assert.equal(submit.disabled,false);
+          assert.match(submit.textContent,/Sprawdź stan/);
+          assert.deepEqual(page.calls.map(call=>call.action),['get','submit','get']);
+          confirmed=true;
+          submit.click();
+          await tick();
+          assert.equal(page.select('.customer-draft'),null);
+          assert.deepEqual(page.calls.map(call=>call.action),['get','submit','get','get']);
+        }
       } finally { page.close(); }
     }
   });

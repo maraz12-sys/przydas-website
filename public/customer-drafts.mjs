@@ -134,9 +134,10 @@ export function mountCustomerDraft(host, {kind, token, send, read, apply, fields
   panel.append(storageNotice, consentLabel, controls, status, codeBox, editor, conflict);
   host.append(panel);
 
-  const buttons = [save, open, copy, load, cancel, keep, restore];
+  const buttons = [save, open, load, cancel, keep, restore];
   function sync() {
     for (const control of buttons) control.disabled = busy || blocked || submitting;
+    copy.disabled = !code.value || (!blocked && (busy || submitting));
     input.disabled = busy || blocked || submitting;
     consent.disabled = busy || blocked || submitting;
     save.disabled ||= !consent.checked || Boolean(pending);
@@ -198,6 +199,18 @@ export function mountCustomerDraft(host, {kind, token, send, read, apply, fields
     tell('Wczytano zapisany szkic. Możesz kontynuować wypełnianie.', true);
   }
 
+  function suspend() {
+    if (disposed) return;
+    blocked = true;
+    pending = null;
+    consent.checked = false;
+    controls.before(consentLabel);
+    conflict.hidden = true;
+    different.replaceChildren();
+    closeEditor();
+    sync();
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
@@ -230,7 +243,7 @@ export function mountCustomerDraft(host, {kind, token, send, read, apply, fields
       return true;
     }
     if (result.expired) {
-      blocked = true;
+      suspend();
       submit.disabled = true;
       tell('Link wygasł. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.', true);
       return true;
@@ -309,6 +322,7 @@ export function mountCustomerDraft(host, {kind, token, send, read, apply, fields
   return {
     get busy() { return busy; },
     setSubmitting(value) { submitting = value; if (!disposed) sync(); },
+    suspend,
     dispose,
   };
 }

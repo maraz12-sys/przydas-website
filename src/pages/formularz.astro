@@ -190,6 +190,10 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         closedDrafts = true;
         draftControls?.dispose();
       };
+      const suspendDrafts = () => {
+        closedDrafts = true;
+        draftControls?.suspend();
+      };
 
       const esc = (value='') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       const fmtDate = value => { if(!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d); };
@@ -482,6 +486,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         try{
           const data=await callApi({action:'get',token});
           if(data.completed===true || data.submitted===true){
+            closeDrafts();
             for(const control of form.elements)control.disabled=true;
             button.textContent='Formularz wysłany';errorBox.replaceChildren();showSuccessModal();return;
           }
@@ -521,13 +526,15 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
             const inactive=['expired','cancelled','not_found'].includes(error.code)||error.status===404||error.status===410;
             const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.':error.message;
             errorBox.innerHTML=`<div class="error" role="alert" tabindex="-1">${esc(message)}</div>`;
-            if(inactive){closeDrafts();button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
+            if(inactive){suspendDrafts();button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
             else {button.disabled=false;button.textContent='Wyślij formularz →';}
           }
           else{
-            closeDrafts();
+            suspendDrafts();
             checkingSubmission=true;button.formNoValidate=true;
-            for(const control of form.elements)if(control!==button)control.disabled=true;
+            for(const control of form.elements){
+              if(control!==button && !control.closest('.customer-draft'))control.disabled=true;
+            }
             await checkSubmission(form,button,errorBox);
           }
         }

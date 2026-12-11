@@ -66,7 +66,7 @@ export function mountSurvey(container,{schema,eventLabel='',privacy=null,onSubmi
     catch(e){
       if(e?.checkOnly&&onCheckSubmission)checkOnly=true;
       if(e?.linkUnavailable)linkUnavailable=true;
-      if(checkOnly||linkUnavailable)draftControls?.dispose();
+      if(checkOnly||linkUnavailable)draftControls?.suspend();
       if(!disposed){
         status.textContent=e?.message||'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.';
         if(linkUnavailable){status.tabIndex=-1;status.focus();}
