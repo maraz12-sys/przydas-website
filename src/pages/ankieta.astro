@@ -2,7 +2,7 @@
 ---
 <!doctype html>
 <html lang="pl">
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow,noarchive" /><meta name="referrer" content="no-referrer" /><title>Ankieta po wydarzeniu | Przydaś</title><link rel="icon" href="/przydas-mark.svg" type="image/svg+xml" /></head>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow,noarchive" /><meta name="referrer" content="no-referrer" /><title>Ankieta po wydarzeniu | Przydaś</title><link rel="icon" href="/przydas-mark.svg" type="image/svg+xml" /><link rel="stylesheet" href="/customer-drafts.css" /></head>
 <body><main><header class="survey-topbar"><a id="platform-brand" class="brand" href="/" aria-label="Przydaś"><img src="/przydas-mark.svg" alt="" width="36" height="36" />Przydaś<span>.</span></a><div id="organization-brand" class="organization-brand" hidden><img id="organization-logo" alt="Logo organizacji" referrerpolicy="no-referrer" /></div></header><div id="survey-host"><p role="status">Wczytywanie ankiety…</p></div><a id="platform-footer" class="platform-footer" href="/" hidden><img src="/przydas-mark.svg" alt="" width="18" height="18" />Obsługiwane przez Przydaś</a><noscript>Włącz JavaScript, aby wypełnić ankietę.</noscript></main>
 <script>
 import {mountSurvey,surveyCopy} from '../lib/customer-surveys/renderer.mjs';
@@ -51,8 +51,20 @@ else call('get').then(data=>{
     host.replaceChildren(surveyCopy(document,data.thanks||'Dziękujemy. Odpowiedź została już zapisana.','cs-copy status-note'));
     return;
   }
+  const draft = import(/* @vite-ignore */ '/customer-draft-transport.mjs').then(async service => {
+    const send = await service.connectCustomerDraft({kind: 'survey', token});
+    if (!send) return null;
+    const {mountCustomerDraft: mount} = await import(/* @vite-ignore */ '/customer-drafts.mjs');
+    return {
+      mount, send, kind: 'survey', token,
+      onSubmitted: () => {
+        rememberSubmission();
+        host.replaceChildren(surveyCopy(document,data.definition.thanks||'Dziękujemy. Odpowiedź została już zapisana.','cs-copy status-note'));
+      },
+    };
+  }).catch(() => null);
   mountSurvey(host,{
-    schema:data.definition,eventLabel:data.eventLabel,privacy:data.privacy,
+    schema:data.definition,eventLabel:data.eventLabel,privacy:data.privacy,draft,
     onSubmit:async answers=>{
       try{
         if((await call('submit',answers)).submitted!==true)throw new Error();

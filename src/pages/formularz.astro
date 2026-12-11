@@ -6,6 +6,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/customer-drafts.css" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#087f53" />
@@ -182,6 +183,13 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       const successAction = document.getElementById('success-action');
       let formData = null;
       let checkingSubmission = false;
+      let draftControls = null;
+      let submittingForm = false;
+      let closedDrafts = false;
+      const closeDrafts = () => {
+        closedDrafts = true;
+        draftControls?.dispose();
+      };
 
       const esc = (value='') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       const fmtDate = value => { if(!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d); };
@@ -377,7 +385,67 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       };
       const renderAssets = assets => !assets?.length?'':`<section class="client-materials"><h2>Pliki i linki od organizatora</h2><ul>${assets.map(item=>`<li><div><strong>${esc(item.name)}</strong>${item.kind==='file'?`<small>Do pobrania do ${esc(fmtDate(item.expires_at))}</small>`:''}</div>${item.kind==='file'?`<button type="button" data-asset-id="${esc(item.id)}">Pobierz</button>`:/^https?:\/\//i.test(item.url||'')?`<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Otwórz link ↗</a>`:''}</li>`).join('')}</ul><p class="materials-error" role="alert"></p></section>`;
       card.addEventListener('click',async event=>{const button=event.target.closest?.('[data-asset-id]');if(!button)return;const errorBox=card.querySelector('.materials-error');button.disabled=true;button.textContent='Pobieranie…';errorBox.textContent='';try{const result=await callApi({action:'download',token,id:button.dataset.assetId});const a=document.createElement('a');a.href=result.url;a.rel='noopener noreferrer';a.download='';document.body.append(a);a.click();a.remove();}catch(e){errorBox.textContent=e.message||'Plik jest niedostępny.'}finally{button.disabled=false;button.textContent='Pobierz'}});
+      const wireReservationDraft = (form, fields, {mount, send, hasEdited}) => {
+        const controls = new Map();
+        for (const field of fields) {
+          const input = form.elements.namedItem(field.key);
+          if (input && !input.readOnly) controls.set(field.key, [input, fieldLabels[field.key] || field.label || field.key]);
+        }
+        for (const input of form.querySelectorAll('#invoice-fields input[name^="invoice_"], #invoice-fields select[name^="invoice_"]')) {
+          const label = input.labels?.[0]?.querySelector('span')?.textContent?.replace(/\s*\*\s*$/, '').trim();
+          if (label) controls.set(input.name, [input, label]);
+        }
+        const read = () => {
+          const values = [];
+          for (const [name, [input]] of controls) {
+            if (input.matches(':disabled')) continue;
+            const value = input.type === 'checkbox' ? input.checked : input.value;
+            if (value !== '') values.push([name, value]);
+          }
+          return Object.assign(Object.fromEntries(values), readPackageIdentity(form));
+        };
+        const dependencies = ['rodzaj_wydarzenia', 'faktura_wymagana', 'invoice_buyerType', 'invoice_jst', 'invoice_recipientIdType'];
+        const apply = data => {
+          const applyField = (name, input) => {
+            const value = Object.hasOwn(data, name) ? data[name] : undefined;
+            if (input.type === 'checkbox') input.checked = value === true;
+            else if (name === 'pakiet' && input._przydasPackageChoices) {
+              const matches = Array.from(input.options).filter(option => {
+                if (typeof value !== 'string' || value === '' || option.value !== value) return false;
+                const id = input._przydasPackageChoices.get(option)?.pakiet_id;
+                return Object.hasOwn(data, 'pakiet_id') ? id === data.pakiet_id : !Number.isSafeInteger(id) || id <= 0;
+              });
+              input.selectedIndex = matches.length === 1 ? matches[0].index : 0;
+            } else if (input.tagName === 'SELECT') {
+              const option = Array.from(input.options).find(item => item.value === value);
+              input.selectedIndex = option?.index ?? 0;
+            } else input.value = typeof value === 'string' ? value : '';
+          };
+          for (const name of dependencies) {
+            const input = controls.get(name)?.[0];
+            if (input) {
+              applyField(name, input);
+              input.dispatchEvent(new Event('change'));
+            }
+          }
+          for (const [name, [input]] of controls) {
+            if (!dependencies.includes(name)) applyField(name, input);
+          }
+        };
+        const labels = Array.from(controls, ([name, [, label]]) => [name, label]);
+        if (controls.get('pakiet')?.[0]._przydasPackageChoices) labels.push(['pakiet_id', 'Wariant pakietu']);
+        const host = document.createElement('div');
+        host.className = 'field-wide';
+        form.querySelector('.actions').before(host);
+        return mount(host, {
+          kind: 'form', token, send, read, apply, hasEdited, fields: labels, submit: form.querySelector('.submit'),
+          onSubmitted: () => renderForm({...formData, completed: true}),
+        });
+      };
       const renderForm = data => {
+        draftControls?.dispose();
+        draftControls = null;
+        closedDrafts = false;
         formData=data;
         applyFormBranding(data,document);
         if(data.completed){showState('Formularz został już przekazany',data.message||'Wszystko jest zapisane - nie musisz nic więcej robić.',true);card.insertAdjacentHTML('beforeend',renderAssets(data.assets));card.insertAdjacentHTML('beforeend',renderPrivacyNotice(data.privacy_notice,data.organization_name));return;}
@@ -391,6 +459,20 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         wirePackageDependencies(form);
         wireDatePickerAccess(form);
         wireTimeDefaults(form);
+        let edited = false;
+        const markEdited = event => {
+          if (event.target.name) edited = true;
+        };
+        form.addEventListener('input', markEdited);
+        form.addEventListener('change', markEdited);
+        void import('/customer-draft-transport.mjs').then(async service => {
+          const send = await service.connectCustomerDraft({kind: 'form', token});
+          if (!send || !form.isConnected || closedDrafts) return;
+          const {mountCustomerDraft: mount} = await import('/customer-drafts.mjs');
+          if (!form.isConnected || closedDrafts) return;
+          draftControls = wireReservationDraft(form, fields, {mount, send, hasEdited: () => edited});
+          draftControls.setSubmitting(submittingForm);
+        }).catch(() => {});
         form.addEventListener('submit',submitForm);
       };
       const checkSubmission = async (form,button,errorBox) => {
@@ -411,7 +493,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       const submitForm = async event => {
         event.preventDefault();
         const form=event.currentTarget,button=form.querySelector('.submit'),errorBox=document.getElementById('form-error');
-        if(button.disabled)return;
+        if(button.disabled || draftControls?.busy)return;
         if(checkingSubmission){try{await checkSubmission(form,button,errorBox);}finally{form.removeAttribute('aria-busy');}return;}
         let invoiceAnswers;
         try{invoiceAnswers=readInvoiceAnswers(form)}catch(error){errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;return;}
@@ -424,9 +506,12 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         }
         Object.assign(answers,invoiceAnswers,readPackageIdentity(form));
         button.disabled=true;button.textContent='Wysyłanie…';errorBox.innerHTML='';form.setAttribute('aria-busy','true');
+        submittingForm = true;
+        draftControls?.setSubmitting(true);
         try{
           const result=await callApi({action:'submit',token,answers});
           if(result.submitted===false)throw new Error();
+          closeDrafts();
           for(const control of form.elements)control.disabled=true;
           button.textContent='Formularz wysłany';
           showSuccessModal();
@@ -436,16 +521,17 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
             const inactive=['expired','cancelled','not_found'].includes(error.code)||error.status===404||error.status===410;
             const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.':error.message;
             errorBox.innerHTML=`<div class="error" role="alert" tabindex="-1">${esc(message)}</div>`;
-            if(inactive){button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
+            if(inactive){closeDrafts();button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
             else {button.disabled=false;button.textContent='Wyślij formularz →';}
           }
           else{
+            closeDrafts();
             checkingSubmission=true;button.formNoValidate=true;
             for(const control of form.elements)if(control!==button)control.disabled=true;
             await checkSubmission(form,button,errorBox);
           }
         }
-        finally{form.removeAttribute('aria-busy');}
+        finally{submittingForm=false;draftControls?.setSubmitting(false);form.removeAttribute('aria-busy');}
       };
       (async()=>{
         if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link do formularza.');return;}
