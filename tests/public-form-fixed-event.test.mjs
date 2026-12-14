@@ -28,7 +28,7 @@ async function fixture(event=eventField(),extraFields=[]){
     assert.equal(options.cache,'no-store');
     const body=JSON.parse(options.body);calls.push(body);
     assert.ok(['get','submit'].includes(body.action),'no unrelated external action');
-    return{ok:true,json:async()=>body.action==='get'?JSON.parse(JSON.stringify(data)):{ok:true}};
+    return{ok:true,json:async()=>body.action==='get'?JSON.parse(JSON.stringify(data)):{ok:true,submitted:true,message:'Formularz wysłano pomyślnie. Oczekuj na potwierdzenie rezerwacji.'}};
   }});
   dom.window.eval('const apiUrl="https://edge.example.invalid/public-form";\n'+script);
   await tick();

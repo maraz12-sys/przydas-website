@@ -71,7 +71,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .form-intro strong{display:block;font-size:15px;letter-spacing:-.01em}
       .form-intro span{display:block;margin-top:4px;color:#7a8981;font-size:11px}
       .required-note{flex:0 0 auto;padding:6px 9px;border-radius:9px;background:#f7faf8;color:#718078;font-size:10px!important;font-weight:700}
-      form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+      form,.receipt-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
       .field{display:grid;align-content:start;gap:7px;min-width:0}
       .field.field-wide{grid-column:1/-1}
       .field[hidden]{display:none!important}
@@ -106,9 +106,12 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .check input:checked::after{content:"✓";color:#fff;font-size:13px;font-weight:900;line-height:1}
       .check span{font-size:13px!important;font-weight:750!important;color:#34453c}
       .error-wrap{grid-column:1/-1}
+      .receipt-note{padding:16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--white);color:var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+      .receipt-note strong{display:block;margin-bottom:4px;font-size:16px}
+      .receipt-note:focus-visible,.state h2:focus-visible{outline:2px solid var(--green-dark);outline-offset:3px}
       .error{padding:12px 14px;border:1px solid #f0c7c1;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:12px;line-height:1.55}
       .actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:4px;padding-top:22px;border-top:1px solid #edf2ef}
-      .actions-copy{max-width:470px;color:#78877f;font-size:10px;line-height:1.55}
+      .actions-copy{color:var(--ink);font-size:13px;max-width:470px;line-height:1.55}
       .submit,.success-action{min-height:50px;min-width:190px;padding:0 22px;border:0;border-radius:13px;background:linear-gradient(180deg,#0a915e,#087f53);color:#fff;font-size:13px;font-weight:850;letter-spacing:.01em;cursor:pointer;box-shadow:0 8px 20px rgba(8,127,83,.18)}
       .submit:hover,.success-action:hover{transform:translateY(-1px);background:linear-gradient(180deg,#0b9c66,#08764e);box-shadow:0 10px 24px rgba(8,127,83,.24)}
       .submit:active,.success-action:active{transform:translateY(0)}
@@ -119,23 +122,24 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .state{min-height:390px;display:grid;place-items:center;text-align:center;padding:44px 28px;background:linear-gradient(180deg,#fff,#fbfdfc)}
       .state>div{max-width:500px}
       .state h2{margin:0 0 9px;color:#192820;font-size:25px;letter-spacing:-.03em}
+      .state .submit{margin-top:20px}
       .state p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
       .spinner{width:40px;height:40px;margin:0 auto 18px;border:3px solid #dfece5;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
       .success-icon{width:62px;height:62px;margin:0 auto 18px;display:grid;place-items:center;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:28px;font-weight:900;box-shadow:inset 0 0 0 1px #d4ebdf}
       .success-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:rgba(17,37,27,.42);backdrop-filter:blur(4px)}
       .success-overlay[hidden]{display:none!important}
-      .success-dialog{width:min(460px,100%);padding:30px 28px 26px;border:1px solid #d4e6dc;border-radius:22px;background:#fff;text-align:center;box-shadow:0 28px 80px rgba(12,47,29,.24)}
+      .success-dialog{max-height:calc(100dvh - 44px);overflow:auto;width:min(460px,100%);padding:30px 28px 26px;border:1px solid #d4e6dc;border-radius:22px;background:#fff;text-align:center;box-shadow:0 28px 80px rgba(12,47,29,.24)}
       .success-dialog h2{margin:0 0 10px;font-size:25px;letter-spacing:-.03em;color:#17251f}
       .success-dialog p{margin:0;color:#53675c;font-size:13px;line-height:1.65}
-      .success-dialog small{display:block;margin:12px 0 20px;color:#7b8a82;font-size:10px;line-height:1.5}
-      .success-action{min-width:150px}
+      .success-dialog small{display:block;color:var(--ink);font-size:13px;margin:12px 0 20px;line-height:1.5}
+      .success-action{min-width:150px;background:#087047}
       @keyframes spin{to{transform:rotate(360deg)}}
       @media(max-width:720px){
         .page-shell{width:min(100% - 22px,980px);padding:16px 0 34px}
         .topbar{margin-bottom:14px;padding:0 3px}.brand img{width:32px;height:32px}.brand strong{font-size:18px}.secure-label{font-size:10px}.secure-label::before{width:20px;height:20px}
         .form-card{border-radius:18px}.head{padding:26px 20px 23px}.head h1{font-size:31px}.head p{font-size:13px}.meta{margin-top:16px}.meta span{font-size:10px}
         .form-body{padding:24px 20px 26px}.process-note{margin-bottom:22px}.form-intro{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:20px}.required-note{margin-top:0!important}
-        form{grid-template-columns:1fr;gap:16px}.field.field-wide,.check,.error-wrap,.actions{grid-column:1}
+        form,.receipt-values{grid-template-columns:1fr;gap:16px}.field.field-wide,.check,.error-wrap,.actions{grid-column:1}
         .actions{align-items:stretch;flex-direction:column-reverse;padding-top:20px}.actions-copy{text-align:center}.submit{width:100%;min-height:52px}
         .state{min-height:330px;padding:36px 20px}.state h2{font-size:23px}.success-dialog{padding:28px 20px 22px}.success-action{width:100%}
       }
@@ -163,12 +167,12 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       <p class="privacy">Dane z formularza trafiają bezpośrednio do firmy, z którą ustalasz wydarzenie, za pośrednictwem Przydasia. <a href="/polityka-prywatnosci/" target="_blank" rel="noopener">Prywatność usługi Przydaś</a>.</p>
     </main>
 
-    <div class="success-overlay" id="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" hidden>
+    <div class="success-overlay" id="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-copy" hidden>
       <div class="success-dialog">
         <div class="success-icon">✓</div>
-        <h2 id="success-title">Formularz wysłany pomyślnie</h2>
-        <p>Dziękujemy za przesłanie danych. Oczekuj na potwierdzenie rezerwacji.</p>
-        <small><strong>Pamiętaj!</strong> Wysłanie formularza nie oznacza potwierdzenia rezerwacji - otrzymasz je w osobnym e-mailu po zatwierdzeniu przez nas danych.</small>
+        <h2 id="success-title">Formularz wysłany</h2>
+        <p>Organizator otrzymał Twoje dane.</p>
+        <small id="success-copy">Rezerwacja czeka na potwierdzenie. Po akceptacji otrzymasz osobny e-mail.</small>
         <button class="success-action" id="success-action" type="button">Gotowe</button>
       </div>
     </div>
@@ -186,6 +190,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       let draftControls = null;
       let submittingForm = false;
       let closedDrafts = false;
+      const previousReceipts = new WeakSet();
       const closeDrafts = () => {
         closedDrafts = true;
         draftControls?.dispose();
@@ -256,7 +261,9 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         })
         .map(item=>item.field);
       const callApi = async payload => {
-        const response = await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',cache:'no-store',...(payload.action==='gus_lookup'?{signal:AbortSignal.timeout(20000)}:{})});
+        const timeout=['gus_lookup','submit','get','receipt'].includes(payload.action) && typeof AbortSignal.timeout==='function'
+          ? {signal:AbortSignal.timeout(payload.action==='gus_lookup'?20000:30000)} : {};
+        const response = await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',cache:'no-store',...timeout});
         const data = await response.json();
         if(!response.ok || data?.ok!==true){
           const error=new Error(data?.message || 'Nie udało się obsłużyć formularza.');
@@ -265,17 +272,28 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         }
         return data;
       };
-      const hideSuccessModal = () => { successOverlay.hidden=true;document.body.classList.remove('modal-open'); };
+      const hideSuccessModal = () => { card.inert=false;successOverlay.hidden=true;document.body.classList.remove('modal-open'); };
       const showState = (title,text,success=false) => {
         hideSuccessModal();
         card.innerHTML=`<div class="state"><div>${success?'<div class="success-icon">✓</div>':''}<h2>${esc(title)}</h2><p>${esc(text)}</p></div></div>`;
       };
       const showSuccessModal = () => {
+        card.inert=true;
         successOverlay.hidden=false;
         document.body.classList.add('modal-open');
-        requestAnimationFrame(()=>successAction.focus());
+        requestAnimationFrame(()=>{if(!successOverlay.hidden)successAction.focus()});
       };
-      successAction.addEventListener('click',()=>showState('Formularz wysłany','Dziękujemy za przesłanie danych. Oczekuj na potwierdzenie rezerwacji. Wysłanie formularza nie oznacza potwierdzenia rezerwacji - otrzymasz je w osobnym e-mailu po zatwierdzeniu przez nas danych.',true));
+      const dismissReceipt = () => {
+        showState('Formularz wysłany','Formularz dotarł do organizatora. Po akceptacji otrzymasz osobny e-mail z potwierdzeniem rezerwacji.',true);
+        const title=card.querySelector('h2');
+        title.tabIndex=-1;
+        title.focus();
+      };
+      successAction.addEventListener('click',dismissReceipt);
+      successOverlay.addEventListener('keydown',event=>{
+        if(event.key==='Tab'){event.preventDefault();successAction.focus();}
+        if(event.key==='Escape'){event.preventDefault();dismissReceipt();}
+      });
 
       const renderRawField = (field,hasInvoiceToggle=false) => {
         const key=esc(field.key),label=esc(fieldLabels[field.key]||field.label||field.key),required=field.required===true?' required':'',mark=field.required===true?' <em>*</em>':'';
@@ -389,7 +407,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       };
       const renderAssets = assets => !assets?.length?'':`<section class="client-materials"><h2>Pliki i linki od organizatora</h2><ul>${assets.map(item=>`<li><div><strong>${esc(item.name)}</strong>${item.kind==='file'?`<small>Do pobrania do ${esc(fmtDate(item.expires_at))}</small>`:''}</div>${item.kind==='file'?`<button type="button" data-asset-id="${esc(item.id)}">Pobierz</button>`:/^https?:\/\//i.test(item.url||'')?`<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Otwórz link ↗</a>`:''}</li>`).join('')}</ul><p class="materials-error" role="alert"></p></section>`;
       card.addEventListener('click',async event=>{const button=event.target.closest?.('[data-asset-id]');if(!button)return;const errorBox=card.querySelector('.materials-error');button.disabled=true;button.textContent='Pobieranie…';errorBox.textContent='';try{const result=await callApi({action:'download',token,id:button.dataset.assetId});const a=document.createElement('a');a.href=result.url;a.rel='noopener noreferrer';a.download='';document.body.append(a);a.click();a.remove();}catch(e){errorBox.textContent=e.message||'Plik jest niedostępny.'}finally{button.disabled=false;button.textContent='Pobierz'}});
-      const wireReservationDraft = (form, fields, {mount, send, hasEdited}) => {
+      const wireReservationDraft = (form, fields, {mount, send, hasEdited, onSubmitted}) => {
         const controls = new Map();
         for (const field of fields) {
           const input = form.elements.namedItem(field.key);
@@ -443,7 +461,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         form.querySelector('.actions').before(host);
         return mount(host, {
           kind: 'form', token, send, read, apply, hasEdited, fields: labels, submit: form.querySelector('.submit'),
-          onSubmitted: () => renderForm({...formData, completed: true}),
+          onSubmitted,
         });
       };
       const renderForm = data => {
@@ -452,7 +470,15 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         closedDrafts = false;
         formData=data;
         applyFormBranding(data,document);
-        if(data.completed){showState('Formularz został już przekazany',data.message||'Wszystko jest zapisane - nie musisz nic więcej robić.',true);card.insertAdjacentHTML('beforeend',renderAssets(data.assets));card.insertAdjacentHTML('beforeend',renderPrivacyNotice(data.privacy_notice,data.organization_name));return;}
+        if(hasReceipt(data)){
+          const text=data.completed===true
+            ? 'Formularz dotarł do organizatora. Jeśli chcesz zmienić dane, skontaktuj się z nim. Potwierdzenie rezerwacji otrzymasz osobno.'
+            : 'Formularz dotarł i czeka na sprawdzenie przez organizatora. Jeśli chcesz zmienić dane, skontaktuj się z nim.';
+          showState('Formularz został już przekazany',text);
+          card.insertAdjacentHTML('beforeend',renderAssets(data.assets));
+          card.insertAdjacentHTML('beforeend',renderPrivacyNotice(data.privacy_notice,data.organization_name));
+          return;
+        }
         const fields=orderFields(Array.isArray(data.fields)?data.fields:[]);
         const hasInvoiceToggle=fields.some(field=>field?.key==='faktura_wymagana');
         card.innerHTML=`<header class="head"><span class="organization">${esc(data.organization_name||'Nasz zespół')}</span><h1>${esc(data.heading||'Formularz rezerwacyjny')}</h1><div class="meta">${data.expires_at?`<span>Link ważny do ${esc(fmtDate(data.expires_at))}</span>`:''}<span>Dane trafiają bezpośrednio do naszego zespołu</span></div></header><div class="form-body"><div class="process-note"><strong>Jak wygląda dalszy proces?</strong><span>${esc(data.process_text||'Uzupełnij i wyślij formularz. Zweryfikujemy dane, a po zaakceptowaniu rezerwacji otrzymasz potwierdzenie na podany adres e-mail. Jeżeli coś będzie wymagało doprecyzowania/uzupełnienia skontaktujemy się z Tobą.')}</span><div class="process-warning">${esc(data.process_warning||'Pamiętaj! Wysłanie formularza nie oznacza jeszcze potwierdzenia rezerwacji.')}</div></div>${renderAssets(data.assets)}<div class="form-intro"><div><strong>Informacje o wydarzeniu</strong></div><span class="required-note">* pola wymagane</span></div><form id="reservation-form">${fields.map(field=>renderField(field,hasInvoiceToggle)).join('')}${renderPrivacyNotice(data.privacy_notice,data.organization_name)}<div id="form-error" class="error-wrap" aria-live="polite"></div><div class="actions"><div class="actions-copy">Przed wysłaniem możesz jeszcze sprawdzić wszystkie wpisane informacje.</div><button class="submit" type="submit">Wyślij formularz →</button></div></form></div>`;
@@ -464,33 +490,171 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         wireDatePickerAccess(form);
         wireTimeDefaults(form);
         let edited = false;
+        const answersAtOpen = new Map(Array.from(form.querySelectorAll('input,textarea,select'),
+          input=>[input, input.type==='checkbox' ? input.checked : input.value]));
+        const onSubmitted = () => {
+          if (!form.isConnected || (closedDrafts && !checkingSubmission)) return;
+          // A separate availability read may finish while our own POST is in flight.
+          previousReceipts.add(form);
+          if (form.hasAttribute('aria-busy') || pendingReceipt) return;
+          const changed = edited || Array.from(answersAtOpen).some(([input, initial])=>
+            (input.type==='checkbox' ? input.checked : input.value)!==initial);
+          if (!changed) {
+            renderForm({...data, submitted:true, completed:true});
+            return;
+          }
+          // The receipt could belong to another tab. Preserve every local value.
+          lockAnswers(form);
+          showExistingReceipt(form,form.querySelector('#form-error'));
+        };
         const markEdited = event => {
           if (event.target.name) edited = true;
         };
         form.addEventListener('input', markEdited);
         form.addEventListener('change', markEdited);
         void import('/customer-draft-transport.mjs').then(async service => {
-          const send = await service.connectCustomerDraft({kind: 'form', token});
+          const send = await service.connectCustomerDraft({kind: 'form', token, onSubmitted});
           if (!send || !form.isConnected || closedDrafts) return;
           const {mountCustomerDraft: mount} = await import('/customer-drafts.mjs');
           if (!form.isConnected || closedDrafts) return;
-          draftControls = wireReservationDraft(form, fields, {mount, send, hasEdited: () => edited});
+          draftControls = wireReservationDraft(form, fields, {mount, send, hasEdited: () => edited, onSubmitted});
           draftControls.setSubmitting(submittingForm);
         }).catch(() => {});
         form.addEventListener('submit',submitForm);
       };
-      const checkSubmission = async (form,button,errorBox) => {
+      // A receipt for this link alone cannot identify the answers in this tab.
+      const hasReceipt = data => data.completed===true || data.submitted===true || data.accepted===true || data.duplicate===true;
+      const isNewSubmission = data => data.submitted===true && data.accepted!==true && data.completed!==true &&
+        (data.duplicate===false || (data.duplicate===undefined &&
+          data.message==='Formularz wysłano pomyślnie. Oczekuj na potwierdzenie rezerwacji.'));
+      const showExistingReceipt = (form,errorBox) => {
+        closeDrafts();
+        checkingSubmission=false;
+        form.querySelector('.actions').remove();
+        card.querySelector('.process-note')?.remove();
+        card.querySelector('.form-intro')?.remove();
+        const view=document.createElement('section');
+        view.className='receipt-values';
+        view.setAttribute('aria-label','Dane wpisane w tej karcie');
+        // Keep the live nodes, including current input values. There is no longer a form to submit.
+        view.append(...form.childNodes);
+        form.replaceWith(view);
+        errorBox.innerHTML='<div class="receipt-note" role="status" tabindex="-1"><strong>Formularz został już przekazany</strong>Nie możemy potwierdzić, czy organizator otrzymał ostatnie zmiany z tej karty. Jeśli chcesz poprawić dane, skontaktuj się z nim.</div>';
+        view.prepend(errorBox);
+        errorBox.firstElementChild.focus();
+      };
+      const lockAnswers = form => {
+        // Leave the draft controls to their own state machine, including copying the recovery code.
+        const enabled=Array.from(form.elements).filter(c=>!c.disabled && !c.closest('.customer-draft') && c.matches('input,textarea,select,button'));
+        for(const c of enabled)c.disabled=true;
+        return () => {
+          for(const c of enabled)c.disabled=false;
+          form.dispatchEvent(new Event('reservation:editable'));
+        };
+      };
+      const checkPriorReceipt = async () => {
+        // Legacy form GET can return completed:false while the organizer is reviewing.
+        const service=await import('/customer-draft-transport.mjs');
+        let known=false;
+        await service.connectCustomerDraft({kind:'form',token,onSubmitted:()=>{known=true;}});
+        return known;
+      };
+      // Only a randomized receipt is kept in this tab. The URL, answers and nonce stay out of storage.
+      const hex = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const digest = async text => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))));
+      const receiptKey = async () => 'przydas.form.v1.' + await digest(token);
+      let pendingReceipt = null;
+      const rememberSubmission = async answers => {
+        const key=await receiptKey();
+        const nonce=hex(crypto.getRandomValues(new Uint8Array(16)));
+        const proof=await digest(JSON.stringify(['przydas-form-v1',nonce,answers]));
+        if(sessionStorage.getItem(key)!==null)throw new Error('Pending receipt');
+        sessionStorage.setItem(key,proof);
+        try{
+          if(sessionStorage.getItem(key)!==proof)throw new Error('Receipt unavailable');
+        }catch(error){
+          // This request has not left the browser. Never remove an earlier attempt.
+          try{if(sessionStorage.getItem(key)===proof)sessionStorage.removeItem(key);}catch{}
+          throw error;
+        }
+        pendingReceipt={key,proof};
+        return nonce;
+      };
+      const clearReceipt = () => {
+        if(!pendingReceipt)return;
+        const {key,proof}=pendingReceipt;
+        try{if(sessionStorage.getItem(key)===proof)sessionStorage.removeItem(key);}catch{}
+        pendingReceipt=null;
+      };
+      const receiptStatus = result => {
+        if(result?.receipt_version!==1)return 'unknown';
+        if(result.submitted===false && result.receipt===null)return 'empty';
+        if(result.submitted!==true)return 'unknown';
+        if(result.receipt===pendingReceipt.proof)return 'matched';
+        return result.receipt===null ? 'other' : 'unknown';
+      };
+      const readReceipt = async () => {
+        try{
+          return receiptStatus(await callApi({action:'receipt',token,receipt:pendingReceipt.proof}));
+        }catch(error){
+          return [404,410].includes(error.status) && error.rejected ? 'inactive' : 'unknown';
+        }
+      };
+      const checkReloadedReceipt = async () => {
+        showState('Sprawdzamy wysłanie formularza','Sprawdzenie stanu nie wyśle danych ponownie.');
+        const state=await readReceipt();
+        if(state==='matched'){clearReceipt();dismissReceipt();return;}
+        if(state==='other'){
+          clearReceipt();
+          showState('Formularz został już przekazany','Nie możemy potwierdzić, czy organizator otrzymał ostatnie zmiany z tej karty. Skontaktuj się z nim, aby sprawdzić dane.');
+        }else if(state==='inactive'){
+          showState('Link nieaktywny','Nie możemy już sprawdzić wysłanej wersji. Skontaktuj się z organizatorem.');
+        }else{
+          showState('Brak potwierdzenia wysłania','Sprawdź stan za chwilę lub skontaktuj się z organizatorem. Sprawdzenie stanu nie wyśle danych ponownie.');
+          const retry=document.createElement('button');
+          retry.type='button';
+          retry.className='submit';
+          retry.textContent='Sprawdź stan formularza';
+          retry.addEventListener('click',checkReloadedReceipt,{once:true});
+          card.querySelector('.state p').after(retry);
+          retry.focus();
+          return;
+        }
+        const title=card.querySelector('h2');
+        title.tabIndex=-1;
+        title.focus();
+      };
+      const finishSubmission = (form,button) => {
+        closeDrafts();
+        checkingSubmission=false;
+        for(const control of form.elements)control.disabled=true;
+        button.textContent='Formularz wysłany';
+        showSuccessModal();
+        clearReceipt();
+      };
+      const checkSubmission = async (form,button,errorBox,knownState) => {
         button.disabled=true;
         form.setAttribute('aria-busy','true');
         button.textContent='Sprawdzanie stanu…';
-        try{
-          const data=await callApi({action:'get',token});
-          if(data.completed===true || data.submitted===true){
-            closeDrafts();
-            for(const control of form.elements)control.disabled=true;
-            button.textContent='Formularz wysłany';errorBox.replaceChildren();showSuccessModal();return;
+        if(pendingReceipt){
+          const state=knownState ?? await readReceipt();
+          if(state==='matched')return finishSubmission(form,button);
+          if(state==='other'){clearReceipt();return showExistingReceipt(form,errorBox);}
+          if(state==='inactive'){
+            button.textContent='Link nieaktywny';
+            errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie możemy już sprawdzić wysłanej wersji. Wpisane dane są w tej karcie. Skontaktuj się z organizatorem.</div>';
+            errorBox.firstElementChild.focus();
+            return;
           }
-        }catch{/* The read could not confirm the previous submission. Keep the entered answers. */}
+        }else{
+          try{
+            const data=await callApi({action:'get',token});
+            if(hasReceipt(data))return showExistingReceipt(form,errorBox);
+          }catch{/* The separate draft service may still have a receipt. */}
+          if(previousReceipts.has(form) || await checkPriorReceipt().catch(()=>false) || previousReceipts.has(form)){
+            return showExistingReceipt(form,errorBox);
+          }
+        }
         button.disabled=false;button.textContent='Sprawdź stan formularza';
         if(document.activeElement===document.body)button.focus();
         errorBox.innerHTML='<div class="error" role="alert">Nie mamy potwierdzenia wysłania formularza. Twoje dane są nadal w tym oknie. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.</div>';
@@ -498,7 +662,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       const submitForm = async event => {
         event.preventDefault();
         const form=event.currentTarget,button=form.querySelector('.submit'),errorBox=document.getElementById('form-error');
-        if(button.disabled || draftControls?.busy)return;
+        if(!form.isConnected || submittingForm || button.disabled || draftControls?.busy)return;
         if(checkingSubmission){try{await checkSubmission(form,button,errorBox);}finally{form.removeAttribute('aria-busy');}return;}
         let invoiceAnswers;
         try{invoiceAnswers=readInvoiceAnswers(form)}catch(error){errorBox.innerHTML=`<div class="error">${esc(error.message)}</div>`;return;}
@@ -512,36 +676,79 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         Object.assign(answers,invoiceAnswers,readPackageIdentity(form));
         button.disabled=true;button.textContent='Wysyłanie…';errorBox.innerHTML='';form.setAttribute('aria-busy','true');
         submittingForm = true;
+        const unlockAnswers=lockAnswers(form);
+        let editable=false;
         draftControls?.setSubmitting(true);
         try{
-          const result=await callApi({action:'submit',token,answers});
-          if(result.submitted===false)throw new Error();
-          closeDrafts();
-          for(const control of form.elements)control.disabled=true;
-          button.textContent='Formularz wysłany';
-          showSuccessModal();
+          const request={action:'submit',token,answers};
+          if(formData.receipt_version===1){
+            request.answers=JSON.parse(JSON.stringify(answers));
+            try{request.receipt_nonce=await rememberSubmission(request.answers);}
+            catch{
+              editable=true;button.disabled=false;button.textContent='Wyślij formularz →';
+              errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie wysłaliśmy formularza. Przeglądarka nie pozwala zapisać potwierdzenia w tej karcie. Sprawdź ustawienia pamięci strony lub skontaktuj się z organizatorem.</div>';
+              errorBox.firstElementChild.focus();
+              return;
+            }
+          }
+          const result=await callApi(request);
+          if(pendingReceipt){
+            const state=receiptStatus(result);
+            if(state==='other'){clearReceipt();return showExistingReceipt(form,errorBox);}
+            if(state!=='matched')throw new Error('Unconfirmed version');
+          }else if(!isNewSubmission(result)){
+            if(hasReceipt(result))return showExistingReceipt(form,errorBox);
+            throw new Error('Unconfirmed submission');
+          }
+          finishSubmission(form,button);
         }
         catch(error){
-          if(error.rejected){
+          // A browser can retransmit a POST after a socket reset. A later rate limit,
+          // permission change or inactive link says nothing about the first attempt.
+          let checked;
+          if(pendingReceipt && error.rejected && [400,413,422].includes(error.status)){
+            checked=await readReceipt();
+            if(checked==='empty')clearReceipt();
+          }
+          if(!pendingReceipt && previousReceipts.has(form))return showExistingReceipt(form,errorBox);
+          if(error.rejected && !pendingReceipt){
             const inactive=['expired','cancelled','not_found'].includes(error.code)||error.status===404||error.status===410;
             const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.':error.message;
             errorBox.innerHTML=`<div class="error" role="alert" tabindex="-1">${esc(message)}</div>`;
             if(inactive){suspendDrafts();button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
-            else {button.disabled=false;button.textContent='Wyślij formularz →';}
+            else {editable=true;button.disabled=false;button.textContent='Wyślij formularz →';errorBox.firstElementChild.focus();}
           }
           else{
             suspendDrafts();
             checkingSubmission=true;button.formNoValidate=true;
-            for(const control of form.elements){
-              if(control!==button && !control.closest('.customer-draft'))control.disabled=true;
-            }
-            await checkSubmission(form,button,errorBox);
+            form.querySelector('.actions-copy').textContent='Sprawdzenie stanu nie wyśle danych ponownie.';
+            await checkSubmission(form,button,errorBox,checked);
           }
         }
-        finally{submittingForm=false;draftControls?.setSubmitting(false);form.removeAttribute('aria-busy');}
+        finally{
+          form.removeAttribute('aria-busy');
+          if(editable)unlockAnswers();
+          submittingForm=false;
+          draftControls?.setSubmitting(false);
+        }
       };
       (async()=>{
         if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link do formularza.');return;}
+        try{
+          if(sessionStorage.length){
+            const key=await receiptKey();
+            const proof=sessionStorage.getItem(key);
+            if(proof!==null){
+              if(!/^[a-f0-9]{64}$/.test(proof)){
+                showState('Brak potwierdzenia wysłania','Nie można sprawdzić poprzedniej próby. Skontaktuj się z organizatorem.');
+                return;
+              }
+              pendingReceipt={key,proof};
+              await checkReloadedReceipt();
+              return;
+            }
+          }
+        }catch{/* Storage is verified before a versioned submit. */}
         try{renderForm(await callApi({action:'get',token}));}catch(error){
           const accessMessage=error.status!==429 && !(error.status>=500) && ['Brak uprawnień do formularza.','Link wygasł.','Link został unieważniony.'].includes(error.message);
           if(accessMessage || (error.rejected && (error.code==='expired'||error.code==='cancelled'||error.status===404))){

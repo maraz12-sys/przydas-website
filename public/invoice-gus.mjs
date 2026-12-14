@@ -11,6 +11,7 @@ export function wireInvoiceGus(form,lookup){
   const identity=()=>[input(prefix+'Nip')?.value,input('buyerType')?.value,input('jst')?.checked,input('recipientIdType')?.value,form.elements.namedItem('faktura_wymagana')?.checked].join(':');
   const enabled=()=>form.getAttribute('aria-busy')!=='true'&&form.elements.namedItem('faktura_wymagana')?.checked===true&&input('buyerType')?.value==='company'&&(prefix==='buyer'||(input('jst')?.checked===true&&input('recipientIdType')?.value!=='idwew'))&&!input(prefix+'Nip')?.disabled;
   const sync=()=>{if(!applied){sequence++;loading=false;output.replaceChildren();}syncButton();};
+  form.addEventListener('reservation:editable',syncButton);
   form.addEventListener('input',sync);form.addEventListener('change',sync);
   button.addEventListener('click',async()=>{
    if(!enabled()||loading)return;

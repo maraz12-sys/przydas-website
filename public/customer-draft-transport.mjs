@@ -1,6 +1,6 @@
 const api = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/client-drafts-public';
 
-export async function connectCustomerDraft({kind, token}, request = globalThis.fetch.bind(globalThis)) {
+export async function connectCustomerDraft({kind, token, onSubmitted}, request = globalThis.fetch.bind(globalThis)) {
   const post = payload => request(api, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -12,7 +12,14 @@ export async function connectCustomerDraft({kind, token}, request = globalThis.f
   });
   try {
     const response = await post({action: 'draft_availability'});
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // Only a form receipt for this link is conclusive. Unavailability alone is not.
+      if (kind === 'form' && response.status === 409 && typeof onSubmitted === 'function') {
+        const data = await response.json();
+        if (data?.ok === false && data.code === 'draft_submitted') onSubmitted();
+      }
+      return null;
+    }
     const data = await response.json();
     if (data?.ok === true && data.draftSupported === true) return post;
   } catch {
