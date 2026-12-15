@@ -69,8 +69,8 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .process-note .process-warning{grid-column:2;margin-top:5px;padding-top:8px;border-top:1px solid #dcebe3;color:#34483d;font-size:11px;font-weight:850;line-height:1.5}
       .form-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
       .form-intro strong{display:block;font-size:15px;letter-spacing:-.01em}
-      .form-intro span{display:block;margin-top:4px;color:#7a8981;font-size:11px}
-      .required-note{flex:0 0 auto;padding:6px 9px;border-radius:9px;background:#f7faf8;color:#718078;font-size:10px!important;font-weight:700}
+      .form-intro :where(span){display:block;margin-top:4px;color:var(--muted);font-size:11px}
+      .required-note{flex:0 0 auto;padding:6px 9px;border-radius:9px;background:#f7faf8;color:#506359;font-size:10px!important;font-weight:700}
       form,.receipt-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
       .field{display:grid;align-content:start;gap:7px;min-width:0}
       .field.field-wide{grid-column:1/-1}
@@ -112,11 +112,11 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .error{padding:12px 14px;border:1px solid #f0c7c1;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:12px;line-height:1.55}
       .actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:4px;padding-top:22px;border-top:1px solid #edf2ef}
       .actions-copy{color:var(--ink);font-size:13px;max-width:470px;line-height:1.55}
-      .submit,.success-action{min-height:50px;min-width:190px;padding:0 22px;border:0;border-radius:13px;background:linear-gradient(180deg,#0a915e,#087f53);color:#fff;font-size:13px;font-weight:850;letter-spacing:.01em;cursor:pointer;box-shadow:0 8px 20px rgba(8,127,83,.18)}
-      .submit:hover,.success-action:hover{transform:translateY(-1px);background:linear-gradient(180deg,#0b9c66,#08764e);box-shadow:0 10px 24px rgba(8,127,83,.24)}
+      .submit,.success-action{min-height:50px;min-width:190px;padding:0 22px;border:0;border-radius:13px;background:linear-gradient(180deg,#087f53,#076f49);color:#fff;font-size:13px;font-weight:850;letter-spacing:.01em;cursor:pointer;box-shadow:0 8px 20px rgba(8,127,83,.18)}
+      .submit:hover,.success-action:hover{transform:translateY(-1px);background:linear-gradient(180deg,#07734b,#065f40);box-shadow:0 10px 24px rgba(8,127,83,.24)}
       .submit:active,.success-action:active{transform:translateY(0)}
       .submit:disabled{opacity:.58;cursor:default;transform:none;box-shadow:none}
-      .privacy{max-width:760px;margin:15px auto 0;text-align:center;color:#89968f;font-size:10px;line-height:1.6}
+      .privacy{max-width:760px;margin:15px auto 0;text-align:center;color:#52675b;font-size:10px;line-height:1.6}
       .organization-privacy{grid-column:1/-1;border:1px solid var(--line);border-radius:13px;padding:16px;background:var(--white);font-size:13px;line-height:1.6;overflow-wrap:anywhere}.organization-privacy p{margin:8px 0}.organization-privacy summary{cursor:pointer;font-weight:700;color:var(--green-dark);padding:8px 0}.organization-privacy small{display:block;color:var(--muted);margin-top:12px}.organization-privacy a{color:var(--green-dark)}.privacy-notice-text{white-space:pre-wrap;margin-top:12px}.organization-privacy summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
       .privacy a{color:#5d7568;text-underline-offset:2px}
       .state{min-height:390px;display:grid;place-items:center;text-align:center;padding:44px 28px;background:linear-gradient(180deg,#fff,#fbfdfc)}
@@ -150,7 +150,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .invoice-fields legend{font-size:14px;font-weight:650;padding:0 5px}.invoice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.invoice-fields .check{margin-top:14px}.invoice-fields [hidden],.invoice-fields[hidden]{display:none!important}.invoice-recipient{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.invoice-recipient p{font-size:12px;line-height:1.5;color:var(--muted)}.invoice-fields input[aria-invalid=true]{outline:2px solid var(--danger);border-color:var(--danger)}
       .invoice-buyer-gus{display:contents}.invoice-buyer-nip>label>span{display:flex;align-items:center;gap:5px;color:#34453c;font-size:12px;font-weight:780}.invoice-nip-row{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;min-width:0}.invoice-nip-row input{flex:1 1 120px;min-width:0}.invoice-nip-row .gus-button{flex:0 0 auto;max-width:100%;white-space:normal}.invoice-buyer-gus>[data-gus-output]{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}.invoice-buyer-gus>[data-gus-output]:empty{display:none}@media(prefers-color-scheme:dark){.invoice-buyer-nip>label>span{color:var(--ink)}}
       @media(max-width:600px){.invoice-grid{grid-template-columns:1fr}.invoice-fields{padding:12px}.invoice-fields input,.invoice-fields select{font-size:16px}}
-      @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#eef3f7;--muted:#afc2b8;--line:#40534b;--line-strong:#52685c;--white:#172820;--green-dark:#8be2b5;--danger:#ffb4aa;--danger-soft:#3c2323}html,body{background:#102019}.form-card,.head,.state{background:#172820}.head h1,.state h2,.field>span,.check span,.process-note strong{color:var(--ink)}.field input,.field select,.field textarea{background:#20392c;color:var(--ink)}.check,.check:hover,.process-note,.meta span,.required-note,.organization{background:#20392c;color:var(--muted)}.process-note .process-warning{color:var(--ink)}.client-materials,.client-materials a,.client-materials button{background:#20392c}.success-dialog{background:#172820}.success-dialog h2,.success-dialog p{color:var(--ink)}}
+      @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#eef3f7;--muted:#afc2b8;--line:#40534b;--line-strong:#52685c;--white:#172820;--green-dark:#8be2b5;--danger:#ffb4aa;--danger-soft:#3c2323}html,body{background:#102019}.form-card,.head,.state{background:#172820}.head h1,.state h2,.field>span,.check span,.process-note strong{color:var(--ink)}.field input,.field select,.field textarea{background:#20392c;color:var(--ink)}.check,.check:hover,.process-note,.meta span,.required-note,.organization{background:#20392c;color:var(--muted)}.process-note .process-warning{color:var(--ink)}.client-materials,.client-materials a,.client-materials button{background:#20392c}.success-dialog{background:#172820}.success-dialog h2,.success-dialog p{color:var(--ink)}.secure-label,.actions-copy,.privacy,.privacy a{color:var(--muted)}}
     </style>
   </head>
   <body>
@@ -171,7 +171,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       <div class="success-dialog">
         <div class="success-icon">✓</div>
         <h2 id="success-title">Formularz wysłany</h2>
-        <p>Organizator otrzymał Twoje dane.</p>
+        <p>Otrzymaliśmy Twoje dane.</p>
         <small id="success-copy">Rezerwacja czeka na potwierdzenie. Po akceptacji otrzymasz osobny e-mail.</small>
         <button class="success-action" id="success-action" type="button">Gotowe</button>
       </div>
@@ -284,7 +284,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         requestAnimationFrame(()=>{if(!successOverlay.hidden)successAction.focus()});
       };
       const dismissReceipt = () => {
-        showState('Formularz wysłany','Formularz dotarł do organizatora. Po akceptacji otrzymasz osobny e-mail z potwierdzeniem rezerwacji.',true);
+        showState('Formularz wysłany','Otrzymaliśmy formularz. Po akceptacji otrzymasz osobny e-mail z potwierdzeniem rezerwacji.',true);
         const title=card.querySelector('h2');
         title.tabIndex=-1;
         title.focus();
@@ -405,7 +405,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         const sync=()=>{ if(!start.value)return; end.value=plusTwoHours(start.value); };
         start.addEventListener('change',sync);
       };
-      const renderAssets = assets => !assets?.length?'':`<section class="client-materials"><h2>Pliki i linki od organizatora</h2><ul>${assets.map(item=>`<li><div><strong>${esc(item.name)}</strong>${item.kind==='file'?`<small>Do pobrania do ${esc(fmtDate(item.expires_at))}</small>`:''}</div>${item.kind==='file'?`<button type="button" data-asset-id="${esc(item.id)}">Pobierz</button>`:/^https?:\/\//i.test(item.url||'')?`<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Otwórz link ↗</a>`:''}</li>`).join('')}</ul><p class="materials-error" role="alert"></p></section>`;
+      const renderAssets = assets => !assets?.length?'':`<section class="client-materials"><h2>Pliki i linki od nas</h2><ul>${assets.map(item=>`<li><div><strong>${esc(item.name)}</strong>${item.kind==='file'?`<small>Do pobrania do ${esc(fmtDate(item.expires_at))}</small>`:''}</div>${item.kind==='file'?`<button type="button" data-asset-id="${esc(item.id)}">Pobierz</button>`:/^https?:\/\//i.test(item.url||'')?`<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Otwórz link ↗</a>`:''}</li>`).join('')}</ul><p class="materials-error" role="alert"></p></section>`;
       card.addEventListener('click',async event=>{const button=event.target.closest?.('[data-asset-id]');if(!button)return;const errorBox=card.querySelector('.materials-error');button.disabled=true;button.textContent='Pobieranie…';errorBox.textContent='';try{const result=await callApi({action:'download',token,id:button.dataset.assetId});const a=document.createElement('a');a.href=result.url;a.rel='noopener noreferrer';a.download='';document.body.append(a);a.click();a.remove();}catch(e){errorBox.textContent=e.message||'Plik jest niedostępny.'}finally{button.disabled=false;button.textContent='Pobierz'}});
       const wireReservationDraft = (form, fields, {mount, send, hasEdited, onSubmitted}) => {
         const controls = new Map();
@@ -472,8 +472,8 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         applyFormBranding(data,document);
         if(hasReceipt(data)){
           const text=data.completed===true
-            ? 'Formularz dotarł do organizatora. Jeśli chcesz zmienić dane, skontaktuj się z nim. Potwierdzenie rezerwacji otrzymasz osobno.'
-            : 'Formularz dotarł i czeka na sprawdzenie przez organizatora. Jeśli chcesz zmienić dane, skontaktuj się z nim.';
+            ? 'Otrzymaliśmy formularz. Jeśli chcesz zmienić dane, skontaktuj się z nami. Potwierdzenie rezerwacji otrzymasz osobno.'
+            : 'Formularz dotarł i czeka na sprawdzenie. Jeśli chcesz zmienić dane, skontaktuj się z nami.';
           showState('Formularz został już przekazany',text);
           card.insertAdjacentHTML('beforeend',renderAssets(data.assets));
           card.insertAdjacentHTML('beforeend',renderPrivacyNotice(data.privacy_notice,data.organization_name));
@@ -539,7 +539,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         // Keep the live nodes, including current input values. There is no longer a form to submit.
         view.append(...form.childNodes);
         form.replaceWith(view);
-        errorBox.innerHTML='<div class="receipt-note" role="status" tabindex="-1"><strong>Formularz został już przekazany</strong>Nie możemy potwierdzić, czy organizator otrzymał ostatnie zmiany z tej karty. Jeśli chcesz poprawić dane, skontaktuj się z nim.</div>';
+        errorBox.innerHTML='<div class="receipt-note" role="status" tabindex="-1"><strong>Formularz został już przekazany</strong>Nie możemy potwierdzić, czy dotarły do nas ostatnie zmiany z tej karty. Jeśli chcesz poprawić dane, skontaktuj się z nami.</div>';
         view.prepend(errorBox);
         errorBox.firstElementChild.focus();
       };
@@ -606,11 +606,11 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         if(state==='matched'){clearReceipt();dismissReceipt();return;}
         if(state==='other'){
           clearReceipt();
-          showState('Formularz został już przekazany','Nie możemy potwierdzić, czy organizator otrzymał ostatnie zmiany z tej karty. Skontaktuj się z nim, aby sprawdzić dane.');
+          showState('Formularz został już przekazany','Nie możemy potwierdzić, czy dotarły do nas ostatnie zmiany z tej karty. Skontaktuj się z nami, aby sprawdzić dane.');
         }else if(state==='inactive'){
-          showState('Link nieaktywny','Nie możemy już sprawdzić wysłanej wersji. Skontaktuj się z organizatorem.');
+          showState('Link nieaktywny','Nie możemy już sprawdzić wysłanej wersji. Skontaktuj się z nami.');
         }else{
-          showState('Brak potwierdzenia wysłania','Sprawdź stan za chwilę lub skontaktuj się z organizatorem. Sprawdzenie stanu nie wyśle danych ponownie.');
+          showState('Brak potwierdzenia wysłania','Sprawdź stan za chwilę lub skontaktuj się z nami. Sprawdzenie stanu nie wyśle danych ponownie.');
           const retry=document.createElement('button');
           retry.type='button';
           retry.className='submit';
@@ -642,7 +642,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           if(state==='other'){clearReceipt();return showExistingReceipt(form,errorBox);}
           if(state==='inactive'){
             button.textContent='Link nieaktywny';
-            errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie możemy już sprawdzić wysłanej wersji. Wpisane dane są w tej karcie. Skontaktuj się z organizatorem.</div>';
+            errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie możemy już sprawdzić wysłanej wersji. Wpisane dane są w tej karcie. Skontaktuj się z nami.</div>';
             errorBox.firstElementChild.focus();
             return;
           }
@@ -657,7 +657,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         }
         button.disabled=false;button.textContent='Sprawdź stan formularza';
         if(document.activeElement===document.body)button.focus();
-        errorBox.innerHTML='<div class="error" role="alert">Nie mamy potwierdzenia wysłania formularza. Twoje dane są nadal w tym oknie. Sprawdź stan za chwilę lub skontaktuj się z organizatorem.</div>';
+        errorBox.innerHTML='<div class="error" role="alert">Nie mamy potwierdzenia wysłania formularza. Twoje dane są nadal w tym oknie. Sprawdź stan za chwilę lub skontaktuj się z nami.</div>';
       };
       const submitForm = async event => {
         event.preventDefault();
@@ -686,7 +686,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
             try{request.receipt_nonce=await rememberSubmission(request.answers);}
             catch{
               editable=true;button.disabled=false;button.textContent='Wyślij formularz →';
-              errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie wysłaliśmy formularza. Przeglądarka nie pozwala zapisać potwierdzenia w tej karcie. Sprawdź ustawienia pamięci strony lub skontaktuj się z organizatorem.</div>';
+              errorBox.innerHTML='<div class="error" role="alert" tabindex="-1">Nie wysłaliśmy formularza. Przeglądarka nie pozwala zapisać potwierdzenia w tej karcie. Sprawdź ustawienia pamięci strony lub skontaktuj się z nami.</div>';
               errorBox.firstElementChild.focus();
               return;
             }
@@ -713,7 +713,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           if(!pendingReceipt && previousReceipts.has(form))return showExistingReceipt(form,errorBox);
           if(error.rejected && !pendingReceipt){
             const inactive=['expired','cancelled','not_found'].includes(error.code)||error.status===404||error.status===410;
-            const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś organizatora o nowy link.':error.message;
+            const message=inactive?'Nie zapisano formularza. Wpisane dane są w tej karcie. Poproś nas o nowy link.':error.message;
             errorBox.innerHTML=`<div class="error" role="alert" tabindex="-1">${esc(message)}</div>`;
             if(inactive){suspendDrafts();button.textContent='Link nieaktywny';errorBox.firstElementChild.focus();}
             else {editable=true;button.disabled=false;button.textContent='Wyślij formularz →';errorBox.firstElementChild.focus();}
@@ -733,14 +733,14 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         }
       };
       (async()=>{
-        if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link do formularza.');return;}
+        if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś nas o nowy link do formularza.');return;}
         try{
           if(sessionStorage.length){
             const key=await receiptKey();
             const proof=sessionStorage.getItem(key);
             if(proof!==null){
               if(!/^[a-f0-9]{64}$/.test(proof)){
-                showState('Brak potwierdzenia wysłania','Nie można sprawdzić poprzedniej próby. Skontaktuj się z organizatorem.');
+                showState('Brak potwierdzenia wysłania','Nie można sprawdzić poprzedniej próby. Skontaktuj się z nami.');
                 return;
               }
               pendingReceipt={key,proof};
@@ -753,7 +753,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           const accessMessage=error.status!==429 && !(error.status>=500) && ['Brak uprawnień do formularza.','Link wygasł.','Link został unieważniony.'].includes(error.message);
           if(accessMessage || (error.rejected && (error.code==='expired'||error.code==='cancelled'||error.status===404))){
             const detail=accessMessage?error.message+' ':'';
-            showState('Formularz jest niedostępny',detail+'Poproś organizatora o nowy link do formularza.');
+            showState('Formularz jest niedostępny',detail+'Poproś nas o nowy link do formularza.');
           }
           else showState('Nie udało się wczytać formularza','Sprawdź połączenie z internetem i odśwież stronę.');
         }

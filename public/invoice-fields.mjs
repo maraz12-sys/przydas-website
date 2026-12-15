@@ -9,7 +9,7 @@ export function renderInvoiceFields(){
   if(key!=='buyerNip')return '<label class="field" data-billing-kind="'+kind+'"><span>'+caption+'</span>'+input+'</label>';
   return '<div class="invoice-gus invoice-buyer-gus" data-gus="buyer" data-billing-kind="company"><div class="field invoice-buyer-nip"><label for="invoice-buyer-nip"><span>'+caption+'</span></label><div class="invoice-nip-row">'+input+'<button type="button" class="gus-button" data-gus-lookup>Pobierz z GUS</button></div></div><div data-gus-output role="status" aria-live="polite"></div></div>';
  }).join('');
- return `<fieldset class="invoice-fields" id="invoice-fields" hidden disabled><legend>Dane do faktury</legend><label class="field"><span>Nabywca</span><select name="invoice_buyerType"><option value="company">Firma / JST</option><option value="person">Osoba prywatna</option></select></label><div class="invoice-grid">${inputs(BILLING_FIELDS.filter(([key])=>key.startsWith('buyer')))}</div><label class="field check" data-billing-kind="company"><input type="checkbox" name="invoice_jst"><span>JST - osobny odbiorca (np. szkoła)</span></label><div class="invoice-recipient" data-billing-kind="jst"><label class="field"><span>Identyfikator odbiorcy</span><select name="invoice_recipientIdType"><option value="nip">NIP</option><option value="idwew">IDWew nadany w KSeF</option></select></label><p>Nabywca: np. gmina. Odbiorca: jednostka, dla której wykonano usługę.</p><div class="invoice-grid">${inputs(BILLING_FIELDS.filter(([key])=>key.startsWith('recipient')))}</div><div data-billing-kind="jstNip">${gusControl("recipient")}</div></div><p id="invoice-error" class="error" role="alert" hidden></p></fieldset>`;
+ return `<fieldset class="invoice-fields" id="invoice-fields" hidden disabled><legend>Dane do faktury</legend><label class="field"><span>Nabywca</span><select name="invoice_buyerType"><option value="company">Firma / JST</option><option value="person">Osoba prywatna</option><option value="other">Inny podmiot bez NIP</option></select></label><p data-billing-kind="other" hidden>Tylko dla podmiotu, który nie ma NIP. Jeśli nabywcą jest gmina, wybierz „Firma / JST”.</p><div class="invoice-grid">${inputs(BILLING_FIELDS.filter(([key])=>key.startsWith('buyer')))}</div><label class="field check" data-billing-kind="company"><input type="checkbox" name="invoice_jst"><span>JST - osobny odbiorca (np. szkoła)</span></label><div class="invoice-recipient" data-billing-kind="jst"><label class="field"><span>Identyfikator odbiorcy</span><select name="invoice_recipientIdType"><option value="nip">NIP</option><option value="idwew">IDWew nadany w KSeF</option></select></label><p>Nabywca: np. gmina. Odbiorca: jednostka, dla której wykonano usługę.</p><div class="invoice-grid">${inputs(BILLING_FIELDS.filter(([key])=>key.startsWith('recipient')))}</div><div data-billing-kind="jstNip">${gusControl("recipient")}</div></div><p id="invoice-error" class="error" role="alert" hidden></p></fieldset>`;
 }
 function readBilling(form){
  const b=blankBilling();
@@ -27,18 +27,26 @@ export function wireInvoiceFields(form,lookup){
   const enabled=toggle?.checked===true,b=readBilling(form);
   box.hidden=!enabled;box.disabled=!enabled;
   for(const wrapper of box.querySelectorAll('[data-billing-kind]')){
-   const visible=billingVisible(b,wrapper.dataset.billingKind);wrapper.hidden=!visible;
+   const visible=billingVisible(b,wrapper.dataset.billingKind,wrapper.querySelector('[data-billing-field]')?.dataset.billingField);wrapper.hidden=!visible;
    for(const input of wrapper.querySelectorAll('input,select'))input.disabled=!enabled||!visible;
   }
   // Nested recipient fields must also stay disabled when the whole section is hidden.
   for(const input of box.querySelectorAll('[data-billing-field]')){
    const spec=BILLING_FIELDS.find(([key])=>key===input.dataset.billingField);
-   input.disabled=!enabled||!billingVisible(b,spec[3]);
+   input.disabled=!enabled||!billingVisible(b,spec[3],spec[0]);
   }
  };
  const clearError=()=>{const error=box.querySelector('#invoice-error');error.hidden=true;error.textContent='';for(const input of box.querySelectorAll('[aria-invalid]'))input.removeAttribute('aria-invalid')};
  toggle?.addEventListener('change',()=>{sync();clearError()});
- form.elements.namedItem('invoice_buyerType')?.addEventListener('change',sync);
+ form.elements.namedItem('invoice_buyerType')?.addEventListener('change',()=>{
+  const b=readBilling(form);
+  if(b.buyerType==='other'){
+   form.elements.namedItem('invoice_jst').checked=false;
+   form.elements.namedItem('invoice_recipientIdType').value='nip';
+   for(const [key,,,kind] of BILLING_FIELDS)if(!billingVisible(b,kind,key))form.elements.namedItem('invoice_'+key).value='';
+  }
+  sync();clearError();
+ });
  form.elements.namedItem('invoice_jst')?.addEventListener('change',sync);
  form.elements.namedItem('invoice_recipientIdType')?.addEventListener('change',()=>{const inactive=readBilling(form).recipientIdType==='idwew'?'recipientNip':'recipientIdWew';const control=form.elements.namedItem('invoice_'+inactive);if(control)control.value='';sync();clearError()});
  box.addEventListener('input',clearError);

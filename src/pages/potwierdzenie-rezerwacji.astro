@@ -40,11 +40,11 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
     function linkState(data, status, submittedNow=false) {
       if (status === 429 || status >= 500) return false;
       if (data?.ok === true && data.status === 'potwierdzone') {showConfirmed('Rezerwacja jest potwierdzona');return true;}
-      if (data?.code === 'price_changed') {state('Cena została zmieniona','Poproś organizatora o nowe potwierdzenie.');return true;}
-      if (data?.code === 'missing_amount') {state('Brakuje ustalonej kwoty','Poproś organizatora o uzupełnienie ceny i nowe potwierdzenie.');return true;}
+      if (data?.code === 'price_changed') {state('Cena została zmieniona','Poproś nas o nowe potwierdzenie.');return true;}
+      if (data?.code === 'missing_amount') {state('Brakuje ustalonej kwoty','Poproś nas o uzupełnienie ceny i nowe potwierdzenie.');return true;}
       if (data?.code === 'expired' || (data?.ok === false && (status === 404 || status === 410))) {
         const title=data?.code === 'expired'?'Link do potwierdzenia wygasł':'Ten link do potwierdzenia już nie działa';
-        const next=submittedNow&&data?.code==='expired'?'Ta próba potwierdzenia nie została zapisana. Poproś organizatora o nowy link i sprawdź aktualne ustalenia.':'Poproś organizatora o sprawdzenie stanu potwierdzenia i nowy link.';
+        const next=submittedNow&&data?.code==='expired'?'Ta próba potwierdzenia nie została zapisana. Poproś nas o nowy link i sprawdź aktualne ustalenia.':'Poproś nas o sprawdzenie stanu potwierdzenia i nowy link.';
         state(title,next);return true;
       }
       return false;
@@ -54,7 +54,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
     }
     async function load() {
       if(!token&&history.state?.reservationConfirmed===true){showConfirmed();return;}
-      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link do potwierdzenia już nie działa','Otwórz pełny adres z wiadomości lub poproś organizatora o nowy link.');
+      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link do potwierdzenia już nie działa','Otwórz pełny adres z wiadomości lub poproś nas o nowy link.');
       try {
         const res = await request('get');
         const data = await res.json();
@@ -78,7 +78,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
           } catch(err) {
             checkingOnly=true;button.disabled=false;button.textContent='Sprawdź stan potwierdzenia';
             if(document.activeElement===document.body)button.focus();
-            let p=form.querySelector('.form-error'); if(!p){p=document.createElement('p');p.className='form-error';form.appendChild(p)} p.setAttribute('role','alert');p.textContent='Nie mamy potwierdzenia zapisu. Sprawdź stan potwierdzenia lub skontaktuj się z organizatorem.';
+            let p=form.querySelector('.form-error'); if(!p){p=document.createElement('p');p.className='form-error';form.appendChild(p)} p.setAttribute('role','alert');p.textContent='Nie mamy potwierdzenia zapisu. Sprawdź stan potwierdzenia lub skontaktuj się z nami.';
           }
         });
       } catch { readFailure(); }

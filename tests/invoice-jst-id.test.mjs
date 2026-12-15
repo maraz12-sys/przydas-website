@@ -38,3 +38,28 @@ test('switching recipient identification discards an in-flight NIP lookup withou
  const change=(name,value)=>{const input=form.elements.namedItem(name);if(input.type==='checkbox')input.checked=value;else input.value=value;input.dispatchEvent(new dom.window.Event('change',{bubbles:true}))};
  try{change('invoice_jst',true);change('invoice_recipientNip','5261040828');form.elements.invoice_recipientName.value='Wpisana ręcznie szkoła';form.querySelector('[data-gus=recipient] button').click();assert.equal(typeof finish,'function');change('invoice_recipientIdType','idwew');finish({source:'GUS REGON',nip:'5261040828',companies:[{nip:'5261040828',name:'Nieaktualne dane'}]});await tick();assert.equal(form.querySelector('[data-gus=recipient] article'),null);assert.equal(form.elements.invoice_recipientName.value,'Wpisana ręcznie szkoła');assert.equal(form.elements.invoice_recipientNip.value,'')}finally{dom.window.close()}
 });
+
+test('entity without NIP: changing type clears stale party fields and validates address and name',()=>{
+ const f=setup();
+ try{
+  f.change('recipientNip','5261040828');f.change('buyerFirstName','Test');
+  f.change('buyerType','other','change');
+  const el=k=>f.form.elements.namedItem('invoice_'+k);
+  assert.equal(el('buyerName').disabled,false);
+  assert.equal(el('jst').checked,false);
+  for(const key of ['buyerNip','buyerFirstName','buyerLastName','recipientName','recipientNip']){
+   assert.equal(el(key).value,'');assert.equal(el(key).disabled,true);
+  }
+  f.change('buyerName','Klub Testowy');
+  const saved=readInvoiceAnswers(f.form);
+  assert.equal(saved.invoice_billing.buyerType,'other');assert.equal(saved.faktura_nip,'');
+  assert.match(saved.faktura_dane,/Klub Testowy/);assert.doesNotMatch(saved.faktura_dane,/NIP|Szkoła/);
+  assert.deepEqual(validateInvoiceBilling(saved.invoice_billing),saved.invoice_billing);
+  assert.throws(()=>validateInvoiceBilling({...saved.invoice_billing,buyerNip:'5261040828'}));
+  f.change('buyerName','');assert.throws(()=>readInvoiceAnswers(f.form),/Nazwa nabywcy/);
+  f.change('buyerName','Klub Testowy');f.change('buyerStreet','');assert.throws(()=>readInvoiceAnswers(f.form),/Ulica/);
+  f.change('buyerStreet','Testowa');f.change('buyerType','company','change');
+  assert.throws(()=>readInvoiceAnswers(f.form),/NIP/);
+  assert.equal(f.calls,0);
+ }finally{f.dom.window.close()}
+});
