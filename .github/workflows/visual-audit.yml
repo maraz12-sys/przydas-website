@@ -59,6 +59,7 @@ jobs:
           cat > form-audit.mjs <<'EOF'
           import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
+          import { createHash } from 'node:crypto';
 
           const mockResponse = {
             ok: true,
@@ -67,6 +68,8 @@ jobs:
             description: 'Uzupełnij najważniejsze informacje dotyczące wydarzenia.',
             expires_at: '2026-09-02T12:00:00+02:00',
             completed: false,
+            submitted: false,
+            receipt_version: 1,
             fields: [
               { key: 'uwagi', label: 'Uwagi', type: 'textarea', required: false },
               { key: 'godzina_end', label: 'Godzina zakończenia', type: 'time', required: false },
@@ -101,7 +104,7 @@ jobs:
           const baseOrder = expectedOrder.slice(0,-1);
           const addressLabels = ['Ulica / miejscowość nabywcy','Numer budynku nabywcy','Numer lokalu nabywcy','Kod pocztowy nabywcy','Miejscowość nabywcy'];
           const recipientLabels = ['Identyfikator odbiorcy','Nazwa odbiorcy JST','NIP odbiorcy JST','Ulica / miejscowość odbiorcy JST','Numer budynku odbiorcy JST','Numer lokalu odbiorcy JST','Kod pocztowy odbiorcy JST','Miejscowość odbiorcy JST'];
-          const invoiceOrder = (buyerType,jst=false) => [...baseOrder,'Nabywca',...(buyerType==='person'?['Imię nabywcy','Nazwisko nabywcy']:['Nazwa nabywcy','NIP nabywcy']),...addressLabels,...(buyerType==='company'?['JST - osobny odbiorca (np. szkoła)']:[]),...(jst?recipientLabels:[]),'Uwagi'];
+          const invoiceOrder = (buyerType,jst=false) => [...baseOrder,'Nabywca',...(buyerType==='person'?['Imię nabywcy','Nazwisko nabywcy']:buyerType==='other'?['Nazwa nabywcy']:['Nazwa nabywcy','NIP nabywcy']),...addressLabels,...(buyerType==='company'?['JST - osobny odbiorca (np. szkoła)']:[]),...(jst?recipientLabels:[]),'Uwagi'];
           const field = (page,key) => page.locator('[name="invoice_'+key+'"]');
           const visibleLabels = async page => (await page.locator('#reservation-form .field:visible > span, #reservation-form .invoice-buyer-nip:visible > label > span').allTextContents()).map(text=>text.replace('*','').trim());
 
@@ -114,8 +117,10 @@ jobs:
             await page.route('**/functions/v1/formularz-rezerwacyjny-publiczny', async route => {
               const payload = JSON.parse(route.request().postData() || '{}'), action = payload.action || 'get';
               if (action === 'submit') {
+                assert.match(payload.receipt_nonce ?? '', /^[a-f0-9]{32}$/, 'Missing per-submission nonce');
+                const receipt = createHash('sha256').update(JSON.stringify(['przydas-form-v1',payload.receipt_nonce,payload.answers])).digest('hex');
                 submissions.push(payload);
-                return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok:true, submitted:true, message:'Formularz został przekazany organizatorowi.' }) });
+                return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok:true, receipt_version:1, submitted:true, receipt }) });
               }
               assert.equal(action,'get','Only the mocked form GET/submit may be requested');
               return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockResponse) });
@@ -211,8 +216,8 @@ jobs:
             await page.locator('button.submit').click();
             await page.locator('#success-overlay').waitFor({ state: 'visible' });
             const modalText=(await page.locator('#success-overlay').innerText()).replace(/\s+/g,' ').trim();
-            if (!/Formularz wysłany pomyślnie/i.test(modalText)) throw new Error(`Brakuje komunikatu sukcesu: ${modalText}`);
-            if (!/Oczekuj na potwierdzenie rezerwacji/i.test(modalText)) throw new Error(`Brakuje informacji o oczekiwaniu na potwierdzenie: ${modalText}`);
+            if (!/^✓\s*Formularz wysłany\s+Otrzymaliśmy Twoje dane\./.test(modalText)) throw new Error(`Brakuje komunikatu sukcesu: ${modalText}`);
+            if (!/Rezerwacja czeka na potwierdzenie\. Po akceptacji otrzymasz osobny e-mail\./.test(modalText)) throw new Error(`Brakuje informacji o oczekiwaniu na potwierdzenie: ${modalText}`);
             assert.equal(submissions.length,1);assert.equal(submissions[0].answers.invoice_billing,null);assert.equal(submissions[0].answers.faktura_nip,'');assert.equal(submissions[0].answers.faktura_dane,'');
             await page.screenshot({ path:'visual-audit/form-success-desktop-1440.png', fullPage:true });
             await context.close();
@@ -225,8 +230,8 @@ jobs:
           }
           async function success(page) {
             await page.locator('#success-overlay').waitFor({state:'visible'});const text=(await page.locator('#success-overlay').innerText()).replace(/\s+/g,' ').trim();
-            if(!/Formularz wysłany pomyślnie/i.test(text))throw Error(`Brakuje komunikatu sukcesu: ${text}`);
-            if(!/Oczekuj na potwierdzenie rezerwacji/i.test(text))throw Error(`Brakuje informacji o oczekiwaniu na potwierdzenie: ${text}`);
+            if(!/^✓\s*Formularz wysłany\s+Otrzymaliśmy Twoje dane\./.test(text))throw Error(`Brakuje komunikatu sukcesu: ${text}`);
+            if(!/Rezerwacja czeka na potwierdzenie\. Po akceptacji otrzymasz osobny e-mail\./.test(text))throw Error(`Brakuje informacji o oczekiwaniu na potwierdzenie: ${text}`);
           }
           const billingKeys=['buyerName','buyerNip','buyerFirstName','buyerLastName','buyerStreet','buyerBuilding','buyerUnit','buyerPostalCode','buyerCity','recipientName','recipientNip','recipientIdWew','recipientStreet','recipientBuilding','recipientUnit','recipientPostalCode','recipientCity'];
           const buyerAddress={buyerStreet:'Testowa',buyerBuilding:'1',buyerUnit:'2',buyerPostalCode:'00-001',buyerCity:'Warszawa'};
@@ -239,14 +244,24 @@ jobs:
             const {context,page,submissions}=await preparePage(1440,1100);
             try {
               await fillBase(page);await page.locator('input[name="faktura_wymagana"]').check();let values;
-              if(kind==='person') {
+              if(kind==='other') {
+                await fillInvoice(page,{buyerNip:'5261040828'});
+                await field(page,'jst').check();
+                await field(page,'recipientName').fill('STALE RECIPIENT');
+                await field(page,'buyerType').selectOption('other');
+                assert.deepEqual(await visibleLabels(page),invoiceOrder('other'),'Other buyer fields');
+                for (const key of ['buyerNip','jst','recipientName']) assert.equal(await field(page,key).isDisabled(),true);
+                await requiredFocus(page,submissions,'buyerName');
+                values={buyerName:'TEST Rada Rodziców',...buyerAddress};
+                await fillInvoice(page,values);
+              } else if(kind==='person') {
                 await fillInvoice(page,{buyerName:'STALE COMPANY',buyerNip:'5261040828'});await field(page,'jst').check();await field(page,'recipientName').fill('STALE RECIPIENT');await field(page,'buyerType').selectOption('person');await requiredFocus(page,submissions,'buyerFirstName');values={buyerFirstName:'Jan',buyerLastName:'Testowy',...buyerAddress};await fillInvoice(page,values);
               } else {
                 await field(page,'buyerType').selectOption('person');await fillInvoice(page,{buyerFirstName:'STALE',buyerLastName:'PERSON'});await field(page,'buyerType').selectOption('company');await requiredFocus(page,submissions,'buyerName');values={buyerName:kind==='jst'?'TEST Gmina':'TEST Firma',buyerNip:'5261040828',...buyerAddress};await fillInvoice(page,values);
                 if(kind==='company'){await field(page,'buyerNip').fill('123');await requiredFocus(page,submissions,'buyerNip');await field(page,'buyerNip').fill(values.buyerNip);await field(page,'buyerPostalCode').fill('bad');await requiredFocus(page,submissions,'buyerPostalCode');await field(page,'buyerPostalCode').fill(values.buyerPostalCode);}
                 if(kind==='jst'){await field(page,'jst').check();await requiredFocus(page,submissions,'recipientName');const recipient={recipientName:'TEST Szkoła',recipientNip:'5621808600',recipientStreet:'Szkolna',recipientBuilding:'2',recipientUnit:'',recipientPostalCode:'00-002',recipientCity:'Warszawa'};await fillInvoice(page,recipient);await field(page,'recipientNip').fill('123');await requiredFocus(page,submissions,'recipientNip');await field(page,'recipientNip').fill(recipient.recipientNip);values={...values,...recipient};}
               }
-              await page.locator('button.submit').click();await success(page);assert.equal(submissions.length,1);const answers=submissions[0].answers,expected={version:1,buyerType:kind==='person'?'person':'company',jst:kind==='jst',recipientIdType:'nip',...Object.fromEntries(billingKeys.map(key=>[key,''])),...values};assert.deepEqual(answers.invoice_billing,expected,'Exact structured buyer/JST payload with hidden data cleared');assert.equal(answers.faktura_wymagana,true);assert.equal(answers.faktura_nip,expected.buyerNip);assert.ok(answers.faktura_dane.includes(kind==='person'?'Jan Testowy':values.buyerName));assert.ok(!answers.faktura_dane.includes('STALE'));if(kind==='jst'){assert.ok(answers.faktura_dane.includes('Odbiorca JST: TEST Szkoła'));assert.ok(answers.faktura_dane.includes(expected.recipientNip));}
+              await page.locator('button.submit').click();await success(page);assert.equal(submissions.length,1);const answers=submissions[0].answers,expected={version:1,buyerType:kind==='jst'?'company':kind,jst:kind==='jst',recipientIdType:'nip',...Object.fromEntries(billingKeys.map(key=>[key,''])),...values};assert.deepEqual(answers.invoice_billing,expected,'Exact structured buyer/JST payload with hidden data cleared');assert.equal(answers.faktura_wymagana,true);assert.equal(answers.faktura_nip,expected.buyerNip);assert.ok(answers.faktura_dane.includes(kind==='person'?'Jan Testowy':values.buyerName));assert.ok(!answers.faktura_dane.includes('STALE'));if(kind==='jst'){assert.ok(answers.faktura_dane.includes('Odbiorca JST: TEST Szkoła'));assert.ok(answers.faktura_dane.includes(expected.recipientNip));}
               console.log('PASS structured invoice '+kind+': visibility/required/focus/exact payload, mocked submission only');
             } finally {await context.close();}
           }
@@ -254,7 +269,7 @@ jobs:
             await auditLayout(1440, 1100, 'visual-audit/form-desktop-1440.png');
             await auditLayout(390, 844, 'visual-audit/form-mobile-390.png');
             await auditSubmitSuccess();
-            for(const kind of ['company','person','jst'])await auditInvoiceSubmit(kind);
+            for(const kind of ['company','person','jst','other'])await auditInvoiceSubmit(kind);
           } finally {await browser.close();}
           EOF
           node form-audit.mjs
