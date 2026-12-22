@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {applyFormBranding} from '../public/form-logo.mjs';
 import {renderPrivacyNotice} from '../public/form-privacy.mjs';
 import {renderInvoiceFields,wireInvoiceFields,readInvoiceAnswers} from '../public/invoice-fields.mjs';
-const runtimeRequire=createRequire(import.meta.url);assert.equal(createRequire(runtimeRequire.resolve('jsdom'))('../package.json').version,'26.1.0');
+const runtimeRequire=createRequire(import.meta.url);assert.equal(createRequire(runtimeRequire.resolve('jsdom'))('../package.json').version,'27.0.1');
 const source=fs.readFileSync(new URL('../src/pages/formularz.astro',import.meta.url),'utf8'),script=source.match(/<script type="module" define:vars=\{\{ apiUrl \}\}>([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*;$/gm,''),tick=async()=>{for(let i=0;i<3;i++)await new Promise(setImmediate)};
 const choice=(id,event='Urodziny')=>({value:'same',label:'Taki sam pakiet',event_types:[event],restricted:true,...(id===undefined?{}:{pakiet_id:id})});
 async function fixture(packageField={package_choices:[choice(31),choice(32)]},{failFirst=false}={}){
