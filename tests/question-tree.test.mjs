@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {applyFormBranding} from '../public/form-logo.mjs';
+import {renderPrivacyNotice} from '../public/form-privacy.mjs';
+import {renderInvoiceFields,wireInvoiceFields,readInvoiceAnswers} from '../public/invoice-fields.mjs';
+import {treeFields,TREE_KEY} from '../public/question-tree.mjs';
+const page=fs.readFileSync(new URL('../src/pages/formularz.astro',import.meta.url),'utf8');
+const parts=['question-tree','question-tree-ui'].map(k=>fs.readFileSync(new URL('../public/'+k+'.mjs',import.meta.url),'utf8').replace(/^export /gm,'').replace(/^import .*;$/gm,''));
+const script=page.match(/<script type="module" define:vars=\{\{ apiUrl \}\}>([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*;$/gm,'');
+const wait=async()=>{for(let i=0;i<4;i++)await new Promise(setImmediate)};
+const questions=[{"id":"q1","label":"Gdzie odbędą się urodziny?","parent":null,"when":null,"kind":"choice","required":true,"choices":[{"id":"o1","label":"W plenerze"},{"id":"o2","label":"W sali"}]},{"id":"q2","label":"Czy jest zadaszenie?","parent":"q1","when":"o1","kind":"choice","required":true,"choices":[{"id":"o1","label":"Tak"},{"id":"o2","label":"Nie"}]},{"id":"q3","label":"Ile dzieci zmieści się pod dachem?","parent":"q2","when":"o1","kind":"number","required":true,"choices":[]},{"id":"q4","label":"Czy mamy przywieźć namiot?","parent":"q2","when":"o2","kind":"choice","required":true,"choices":[{"id":"o1","label":"Tak"},{"id":"o2","label":"Nie"}]},{"id":"q5","label":"Dla ilu dzieci przygotować namiot?","parent":"q4","when":"o1","kind":"number","required":true,"choices":[]},{"id":"q6","label":"Gdzie przeniesiemy zabawę w razie deszczu?","parent":"q4","when":"o2","kind":"text","required":true,"choices":[]},{"id":"q7","label":"Na którym piętrze jest sala?","parent":"q1","when":"o2","kind":"choice","required":true,"choices":[{"id":"o1","label":"Parter"},{"id":"o2","label":"Wyższe piętro"}]},{"id":"q8","label":"Czy w budynku jest winda?","parent":"q7","when":"o2","kind":"choice","required":true,"choices":[{"id":"o1","label":"Tak"},{"id":"o2","label":"Nie"}]},{"id":"q9","label":"Dodatkowe uwagi","parent":null,"when":null,"kind":"text","required":false,"choices":[]}];
+test('client can change branch, reopen the draft and submit only visible answers',async t=>{
+  const dom=new JSDOM(page.slice(page.indexOf('<!doctype html>')),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.invalid/formularz/?t='+'s'.repeat(48)});
+  const w=dom.window,d=w.document,calls=[];
+  t.after(()=>w.close());
+  Object.defineProperty(w.crypto,'subtle',{value:globalThis.crypto.subtle});
+  Object.assign(w,{TextEncoder,applyFormBranding,renderPrivacyNotice,renderInvoiceFields,wireInvoiceFields,readInvoiceAnswers,
+    fetch:async(_,opts)=>{
+      calls.push(JSON.parse(opts.body));
+      return {ok:true,status:200,json:async()=>calls.length===1?{ok:true,fields:[{type:'text',key:'uwagi',label:'Uwagi'},...treeFields(questions)]}:{ok:true,submitted:true,message:'Formularz wysłano pomyślnie. Oczekuj na potwierdzenie rezerwacji.'}};
+    }});
+  w.eval("const apiUrl='https://example.invalid/form';"+parts.join('\n')+'\n'+script.replaceAll("import('/customer-draft-transport.mjs')","Promise.resolve({connectCustomerDraft:async()=>null})"));
+  await wait();
+  const form=d.getElementById('reservation-form'),input=id=>form.elements.namedItem('tree_'+id);
+  const choose=(id,i)=>input(id)[i].click();
+  const fill=(id,value)=>{input(id).value=value;input(id).dispatchEvent(new w.Event('input',{bubbles:true}))};
+  assert.ok(form);assert.equal(form.checkValidity(),false);
+  choose('q1',0);choose('q2',1);choose('q4',0);fill('q5','0');fill('q9','wspólne');
+  assert.equal(form.checkValidity(),true);
+  const draft=form.questionTree.draft();
+  choose('q1',1);assert.equal(input('q5').value,'');assert.equal(input('q9').value,'wspólne');
+  choose('q7',1);assert.equal(form.checkValidity(),false);
+  choose('q7',0);assert.equal(form.checkValidity(),true);
+  form.questionTree.restore(draft);assert.equal(input('q5').value,'0');
+  choose('q1',1);choose('q7',0);
+  form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+  await wait();
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[1].answers[TREE_KEY],{q1:'o2',q7:'o1',q9:'wspólne'});
+});
