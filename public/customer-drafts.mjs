@@ -156,13 +156,13 @@ export function mountCustomerDraft(host, {kind, token, send, read, apply, fields
     const local = read();
     const remote = pending.server.data;
     const rows = [];
-    for (const [name, label] of fields) {
+    for (const [name, label, describe] of fields) {
       if (equal(local[name], remote[name])) continue;
       const row = make('div', '', 'draft-difference');
       row.append(make('strong', label));
       for (const [heading, value] of [['W tej karcie', local[name]], ['Zapisany szkic', remote[name]]]) {
         const cell = make('div');
-        cell.append(make('small', heading), make('p', format(value)));
+        cell.append(make('small', heading), make('p', typeof describe==='function' ? describe(value) : format(value)));
         row.append(cell);
       }
       rows.push(row);

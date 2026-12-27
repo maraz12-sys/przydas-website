@@ -30,6 +30,8 @@ test('client can change branch, reopen the draft and submit only visible answers
   choose('q1',0);choose('q2',1);choose('q4',0);fill('q5','0');fill('q9','wspólne');
   assert.equal(form.checkValidity(),true);
   const draft=form.questionTree.draft();
+  assert.match(form.questionTree.formatDraft(draft[TREE_KEY]),/W plenerze/);
+  assert.doesNotMatch(form.questionTree.formatDraft(draft[TREE_KEY]),/q[0-9]/);
   choose('q1',1);assert.equal(input('q5').value,'');assert.equal(input('q9').value,'wspólne');
   choose('q7',1);assert.equal(form.checkValidity(),false);
   choose('q7',0);assert.equal(form.checkValidity(),true);

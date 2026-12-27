@@ -6,7 +6,7 @@ export function validateTree(data){
   const title=(x,n)=>typeof x==='string'&&x.trim().length>0&&x.length<=n&&!/[\x00-\x1F]/.test(x);
   if(!Array.isArray(data)||data.length>200)reject('Możesz dodać do 200 pytań.');
   const known=new Map();
-  return data.map(t=>{
+  const validated=data.map(t=>{
     if(!t||!idOk(t.id)||known.has(t.id)||!title(t.label,150)||!['text','number','choice'].includes(t.kind)||typeof t.required!=='boolean'||!Array.isArray(t.choices))reject('Sprawdź treść, typ i identyfikator pytania.');
     if(t.parent===null?t.when!==null:!known.get(t.parent)?.choices.some(o=>o.id===t.when))reject('Pytanie musi wskazywać odpowiedź z wcześniejszego pytania. Nie można utworzyć pętli.');
     if(t.kind==='choice'?(t.choices.length<2||t.choices.length>30):t.choices.length)reject('Dodaj od 2 do 30 odpowiedzi do pytania jednokrotnego wyboru.');
@@ -19,7 +19,20 @@ export function validateTree(data){
     });
     const q={id:t.id,label:t.label.trim(),required:t.required,parent:t.parent,when:t.when,kind:t.kind,choices};
     known.set(t.id,q);return q;
-  })
+  });
+  // Maximum metadata for one reachable branch. Independent roots may all be shown.
+  const bytes=new TextEncoder(),sizes=new Map();
+  for(let i=validated.length-1;i>=0;i--){
+    const q=validated[i];
+    let child=0;
+    for(const o of q.choices){
+      child=Math.max(child,(sizes.get(q.id+'|'+o.id)||0)+bytes.encode(JSON.stringify(o.label)).length);
+    }
+    const group=q.parent+'|'+q.when;
+    sizes.set(group,(sizes.get(group)||0)+child+bytes.encode(JSON.stringify([q.id,q.label])).length+80);
+  }
+  if((sizes.get('null|null')||0)>42000)reject('Skróć pytania lub rozdziel je na osobne gałęzie.');
+  return validated;
 }
 export function evaluateTree(nodes,raw){
   const out=Object.create(null),visible=[],missing=[],bad=[];
@@ -71,4 +84,12 @@ export function reviewedAnswers(draft,original){
   delete result[TREE_KEY];
   if(Array.isArray(original?.[TREE_KEY]))result[TREE_KEY]=original[TREE_KEY];
   return result;
+}
+
+// JSONB adds per-item overhead. Leave room for database review and corrections.
+export function checkAnswerSize(raw,verified){
+  const bytes=new TextEncoder();
+  if(bytes.encode(JSON.stringify(raw)).length>61000||bytes.encode(JSON.stringify(verified)).length>76000){
+    throw Error('Odpowiedzi są za długie. Skróć dłuższe wpisy i spróbuj ponownie.');
+  }
 }

@@ -88,6 +88,14 @@ export function mountQuestionTree(form,fields) {
       const data=refresh();
       return Object.keys(data).length?{[TREE_KEY]:JSON.stringify(data)}:{};
     },
+    formatDraft(value){
+      if(!value)return '—';
+      let data;
+      try{data=JSON.parse(value)}catch{return 'Nie można odczytać odpowiedzi.'}
+      if(!data||typeof data!=='object')return '—';
+      return evaluateTree(nodes,data).visible.filter(q=>typeof data[q.id]==='string'&&data[q.id]).map(q=>
+        q.label+' — '+(q.choices.find(o=>o.id===data[q.id])?.label??data[q.id])).join(' • ')||'—';
+    },
     restore(data){
       let values;
       try{values=JSON.parse(data?.[TREE_KEY]||'{}')}catch{values={}}

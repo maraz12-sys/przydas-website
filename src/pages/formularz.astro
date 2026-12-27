@@ -187,7 +187,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
     </div>
 
     <script type="module" define:vars={{ apiUrl }}>
-      import {TREE_KEY} from "/question-tree.mjs";
+      import {TREE_KEY,answerTree,checkAnswerSize} from "/question-tree.mjs";
       import {mountQuestionTree} from "/question-tree-ui.mjs";
       import {renderPrivacyNotice} from "/form-privacy.mjs";
       import {applyFormBranding} from "/form-logo.mjs";
@@ -468,7 +468,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           form.questionTree?.restore(data);
         };
         const labels = Array.from(controls, ([name, [, label]]) => [name, label]);
-        if(form.questionTree)labels.push([TREE_KEY,'Odpowiedzi dodatkowe']);
+        if(form.questionTree)labels.push([TREE_KEY,'Odpowiedzi dodatkowe',form.questionTree.formatDraft]);
         if (controls.get('pakiet')?.[0]._przydasPackageChoices) labels.push(['pakiet_id', 'Wariant pakietu']);
         const host = document.createElement('div');
         host.className = 'field-wide';
@@ -689,6 +689,10 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           answers[field.key]=input.type==='checkbox'?Boolean(input.checked):String(input.value||'').trim();
         }
         Object.assign(answers,invoiceAnswers,readPackageIdentity(form),form.questionTree?.read());
+        if(form.questionTree){
+          try{checkAnswerSize(answers,{...answers,...answerTree(formData.fields,answers)})}
+          catch(error){errorBox.innerHTML=`<div class="error" role="alert">${esc(error.message)}</div>`;return}
+        }
         button.disabled=true;button.textContent='Wysyłanie…';errorBox.innerHTML='';form.setAttribute('aria-busy','true');
         submittingForm = true;
         const unlockAnswers=lockAnswers(form);
