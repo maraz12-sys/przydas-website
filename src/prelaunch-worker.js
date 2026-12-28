@@ -150,6 +150,14 @@ export default {
       });
     }
 
+    if (['/test', '/test/', '/test/index.html'].includes(url.pathname) &&
+        !['GET', 'HEAD'].includes(request.method)) {
+      return new Response(null, {
+        status: 405,
+        headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' },
+      });
+    }
+
     const response = await env.ASSETS.fetch(request);
     const route = url.pathname.replace(/\/$/, '');
     if (route === '/powrot' || route === '/wypisz') {

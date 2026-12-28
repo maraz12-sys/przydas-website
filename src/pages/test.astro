@@ -10,6 +10,8 @@ const dpaVersion = '2026-10-01.3';
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="index,follow" />
     <meta name="description" content="Każda nowa firma może uruchomić 30 dni pełnego pakietu BIZNES Przydasia bez opłat i bez karty." />
@@ -52,48 +54,48 @@ const dpaVersion = '2026-10-01.3';
           <p>Krok 2 to potwierdzenie adresu e-mail. Po nim firma i test uruchomią się automatycznie.</p>
         </div>
 
-        <form id="trial-form" novalidate>
+        <form id="trial-form" method="post" novalidate>
           <div class="two-cols">
             <label>
               <span>Imię *</span>
-              <input name="first_name" autocomplete="given-name" maxlength="80" required />
+              <input disabled id="first_name" autocomplete="given-name" maxlength="80" required />
               <small class="field-error" data-error-for="first_name"></small>
             </label>
             <label>
               <span>Nazwisko *</span>
-              <input name="last_name" autocomplete="family-name" maxlength="100" required />
+              <input disabled id="last_name" autocomplete="family-name" maxlength="100" required />
               <small class="field-error" data-error-for="last_name"></small>
             </label>
           </div>
 
           <label>
             <span>Nazwa firmy / organizacji *</span>
-            <input name="company_name" autocomplete="organization" maxlength="120" required />
+            <input disabled id="company_name" autocomplete="organization" maxlength="120" required />
             <small class="field-error" data-error-for="company_name"></small>
           </label>
 
           <label>
             <span>E-mail do logowania *</span>
-            <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required />
+            <input disabled id="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required />
             <small class="field-error" data-error-for="email"></small>
           </label>
 
           <div class="two-cols">
             <label>
               <span>Hasło *</span>
-              <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <input disabled id="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
               <small class="field-error" data-error-for="password"></small>
             </label>
             <label>
               <span>Powtórz hasło *</span>
-              <input name="password_repeat" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <input disabled id="password_repeat" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
               <small class="field-error" data-error-for="password_repeat"></small>
             </label>
           </div>
           <p class="password-note">Minimum 8 znaków. Użyj hasła, którego nie wykorzystujesz w innych serwisach.</p>
 
           <label class="consent-row">
-            <input name="legal" type="checkbox" required />
+            <input disabled id="legal" type="checkbox" required />
             <span>
               Akceptuję <a href="/regulamin" target="_blank" rel="noopener">Regulamin</a> i potwierdzam zapoznanie się z{' '}
               <a href="/polityka-prywatnosci" target="_blank" rel="noopener">Polityką prywatności</a>.
@@ -104,7 +106,7 @@ const dpaVersion = '2026-10-01.3';
           <small class="field-error consent-error" data-error-for="legal"></small>
 
           <label class="consent-row">
-            <input name="marketing_email" type="checkbox" />
+            <input disabled id="marketing_email" type="checkbox" />
             <span>
               <span class="consent-copy">Zgadzam się otrzymywać od Przydasia e-mailem informacje o produkcie i oferty, w tym propozycje przedłużenia dostępu. Zgodę mogę wycofać w każdej chwili linkiem w wiadomości.</span>
               <strong>Opcjonalnie</strong>
@@ -113,7 +115,7 @@ const dpaVersion = '2026-10-01.3';
 
           <div class="form-message" data-form-message role="alert" aria-live="polite" hidden></div>
 
-          <button class="submit-button" type="submit">
+          <button class="submit-button" type="submit" disabled>
             <span data-submit-label>Załóż konto i uruchom test</span>
             <span aria-hidden="true">→</span>
           </button>
@@ -170,8 +172,12 @@ const dpaVersion = '2026-10-01.3';
           : 'monthly';
 
         const params = new URLSearchParams(window.location.search);
-        const storedPlan = sessionStorage.getItem('przydas_trial_plan') || '';
-        const storedBilling = sessionStorage.getItem('przydas_trial_billing') || '';
+        const stored = (key) => {
+          try { return window.sessionStorage.getItem(key) || ''; }
+          catch { return ''; }
+        };
+        const storedPlan = stored('przydas_trial_plan');
+        const storedBilling = stored('przydas_trial_billing');
         const plan = normalizePlan(params.get('plan') || storedPlan);
         const billing = normalizeBilling(params.get('billing') || storedBilling);
         if (plan && planBox && planText) {
@@ -227,16 +233,17 @@ const dpaVersion = '2026-10-01.3';
         };
 
         form.addEventListener('input', (event) => {
-          const name = event.target?.name;
+          const name = event.target?.id;
           if (name) setError(name, '');
         });
         form.addEventListener('change', (event) => {
-          const name = event.target?.name;
+          const name = event.target?.id;
           if (name) setError(name, '');
         });
 
         form.addEventListener('submit', async (event) => {
           event.preventDefault();
+          if (submit.disabled || form.hidden) return;
           const values = validate();
           if (!values) return;
 
@@ -313,6 +320,10 @@ const dpaVersion = '2026-10-01.3';
             submitLabel.textContent = 'Załóż konto i uruchom test';
           }
         });
+
+        // Keep native form submission empty even after initialization.
+        for (const input of form.querySelectorAll('input')) input.disabled = false;
+        submit.disabled = false;
       })();
     </script>
   </body>
