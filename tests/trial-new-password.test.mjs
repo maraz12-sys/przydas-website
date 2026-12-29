@@ -32,3 +32,10 @@ test('Both length limits are supported and confirmation remains mandatory',()=>{
     assert.ok(check(password,'different').errors.password_repeat);
   }
 });
+
+test('Skrót na małym ekranie prowadzi do formularza bez wysłania i znika powyżej 900 px',()=>{
+  assert.equal(template.split('href="#signup-title"').length-1,1);
+  assert.match(template,/<a class="jump-to-trial" href="#signup-title">/);
+  assert.match(template,/@media \(min-width:901px\) \{ \.jump-to-trial \{ display:none; \} \}/);
+  assert.match(template,/id="signup-title"/);
+});
