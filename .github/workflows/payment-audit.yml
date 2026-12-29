@@ -37,8 +37,9 @@ jobs:
           mkdir -p payment-audit
           cat > payment-audit.mjs <<'EOF'
           import { chromium } from 'playwright';
+          import { isolateFormAudit } from './tests/website-audit-network.mjs';
           const browser=await chromium.launch({headless:true});
-          const context=await browser.newContext({viewport:{width:1440,height:900},locale:'pl-PL'});
+          const context=await isolateFormAudit(browser, {viewport:{width:1440,height:900},locale:'pl-PL'});
           const page=await context.newPage();
           let submitted=null;
           await page.route('**/functions/v1/formularz-rezerwacyjny-publiczny',async route=>{

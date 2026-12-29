@@ -59,6 +59,7 @@ jobs:
           cat > form-audit.mjs <<'EOF'
           import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
+          import { isolateFormAudit } from './tests/website-audit-network.mjs';
           import { createHash } from 'node:crypto';
 
           const mockResponse = {
@@ -111,7 +112,7 @@ jobs:
           const browser = await chromium.launch({ headless: true });
 
           async function preparePage(width, height) {
-            const context = await browser.newContext({ viewport: { width, height }, locale: 'pl-PL' });
+            const context = await isolateFormAudit(browser, { viewport: { width, height }, locale: 'pl-PL' });
             const page = await context.newPage();
             const submissions = [];
             await page.route('**/functions/v1/formularz-rezerwacyjny-publiczny', async route => {
