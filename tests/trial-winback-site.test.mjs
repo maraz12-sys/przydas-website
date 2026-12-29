@@ -72,8 +72,8 @@ test('registration sends marketing proof only with optional, explicit consent', 
         last_name: 'Testowe',
         company_name: 'Firma testowa',
         email: 'trial@example.invalid',
-        password: 'synthetic-password',
-        password_repeat: 'synthetic-password',
+        password: 'Synthetic-test-42!',
+        password_repeat: 'Synthetic-test-42!',
       };
       for (const [name, value] of Object.entries(values)) form.elements[name].value = value;
 

@@ -27,6 +27,14 @@ export function mountTrialWinbackAction(root, pageLocation, request) {
   function showStatus(kind, text) {
     status.dataset.kind = kind;
     status.textContent = text;
+    if (kind === "error" && text === messages.invalid) {
+      status.className = "link-feedback";
+      const title = status.ownerDocument.createElement("strong");
+      title.setAttribute("role", "heading");
+      title.setAttribute("aria-level", "1");
+      title.textContent = action === "activate" ? "Link do powrotu jest nieaktywny" : "Link do rezygnacji jest nieaktywny";
+      status.prepend(title);
+    }
   }
 
   const tokens = new URLSearchParams(pageLocation.hash.slice(1)).getAll('t');

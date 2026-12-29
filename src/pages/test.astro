@@ -35,6 +35,7 @@ const dpaVersion = '2026-10-01.3';
           Po potwierdzeniu adresu e-mail Przydaś sam utworzy Twoją firmę i włączy pełny pakiet BIZNES na 30 dni.
           Test jest dostępny dla każdej nowej firmy. Bez karty i bez automatycznego przejścia na płatny abonament.
         </p>
+        <a class="jump-to-trial" href="#signup-title">Przejdź do rejestracji <span aria-hidden="true">↓</span></a>
         <div class="benefits" aria-label="Najważniejsze zasady okresu próbnego">
           <div><b>30 dni</b><span>pełnego BIZNES</span></div>
           <div><b>0 zł</b><span>bez podawania karty</span></div>
@@ -50,7 +51,7 @@ const dpaVersion = '2026-10-01.3';
       <section class="signup-card" aria-labelledby="signup-title">
         <div class="card-head">
           <span>KROK 1 Z 2</span>
-          <h2 id="signup-title">Utwórz konto właściciela</h2>
+          <h2 id="signup-title" tabindex="-1">Utwórz konto właściciela</h2>
           <p>Krok 2 to potwierdzenie adresu e-mail. Po nim firma i test uruchomią się automatycznie.</p>
         </div>
 
@@ -83,16 +84,16 @@ const dpaVersion = '2026-10-01.3';
           <div class="two-cols">
             <label>
               <span>Hasło *</span>
-              <input disabled id="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <input disabled id="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
               <small class="field-error" data-error-for="password"></small>
             </label>
             <label>
               <span>Powtórz hasło *</span>
-              <input disabled id="password_repeat" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <input disabled id="password_repeat" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
               <small class="field-error" data-error-for="password_repeat"></small>
             </label>
           </div>
-          <p class="password-note">Minimum 8 znaków. Użyj hasła, którego nie wykorzystujesz w innych serwisach.</p>
+          <p class="password-note">12–128 znaków, mała i wielka litera, cyfra i znak specjalny.</p>
 
           <label class="consent-row">
             <input disabled id="legal" type="checkbox" required />
@@ -218,7 +219,11 @@ const dpaVersion = '2026-10-01.3';
           if (last.length < 2) invalid('last_name', 'Wpisz nazwisko.');
           if (company.length < 2) invalid('company_name', 'Wpisz nazwę firmy lub organizacji.');
           if (!/^\S+@\S+\.\S+$/.test(email)) invalid('email', 'Wpisz prawidłowy adres e-mail.');
-          if (password.length < 8) invalid('password', 'Hasło musi mieć co najmniej 8 znaków.');
+          if (password.length < 12 || password.length > 128) invalid('password', 'Wpisz hasło o długości od 12 do 128 znaków.');
+          else if (!/[a-z]/.test(password)) invalid('password', 'Dodaj małą literę.');
+          else if (!/[A-Z]/.test(password)) invalid('password', 'Dodaj wielką literę.');
+          else if (!/[0-9]/.test(password)) invalid('password', 'Dodaj cyfrę.');
+          else if (!/[^A-Za-z0-9]/.test(password)) invalid('password', 'Dodaj znak specjalny.');
           if (repeat !== password) invalid('password_repeat', 'Hasła muszą być identyczne.');
           if (!legal) invalid('legal', 'Akceptacja dokumentów jest wymagana do uruchomienia testu.');
           if (firstInvalid) {
@@ -402,4 +407,14 @@ const dpaVersion = '2026-10-01.3';
     .signup-card { border-radius: 20px; }
     footer { padding: 22px 16px 30px; flex-direction: column; }
   }
+.jump-to-trial {
+  display:inline-flex; min-height:46px; align-items:center; justify-content:center;
+  padding:12px 20px; margin-top:22px; min-width:185px; gap:10px;
+  border-radius:12px; color:#fff; background:#14743d; font-weight:600;
+  line-height:1.35; font-size:16px; text-decoration:none;
+}
+.jump-to-trial:hover { background:#105e32; }
+.jump-to-trial:focus-visible, #signup-title:focus-visible { outline:3px solid #175cd3; outline-offset:4px; }
+#signup-title { scroll-margin-block-start:56px; }
+@media (max-width:560px) { .jump-to-trial { width:100%; margin-top:16px; } }
 </style>

@@ -11,6 +11,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
   <meta name="theme-color" content="#087f53" />
   <title>Potwierdź rezerwację | Przydaś</title>
   <link rel="icon" href="/przydas-mark.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/link-feedback.css" />
 </head>
 <body>
   <main class="card" id="app" data-api={apiUrl}>
@@ -32,7 +33,10 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
     function state(title, text, ok=false) {
       app.innerHTML = `<section class="state">${ok?'<div class="okmark">✓</div>':''}<h1>${esc(title)}</h1><p>${esc(text)}</p></section>`;
     }
-    const readFailure = () => state('Nie udało się teraz wczytać ustaleń','Za chwilę odśwież tę stronę.');
+    const linkProblem = (title, text) => {
+      app.innerHTML = `<section class="link-feedback" role="status"><h1>${esc(title)}</h1><p>${esc(text)}</p></section>`;
+    };
+    const readFailure = () => linkProblem('Nie udało się teraz wczytać ustaleń','Za chwilę odśwież tę stronę.');
     function showConfirmed(title='Rezerwacja potwierdzona') {
       state(title,'Dziękujemy. Ostateczne potwierdzenie zostało zapisane.',true);
       history.replaceState({reservationConfirmed:true},'',location.pathname);
@@ -45,7 +49,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
       if (data?.code === 'expired' || (data?.ok === false && (status === 404 || status === 410))) {
         const title=data?.code === 'expired'?'Link do potwierdzenia wygasł':'Ten link do potwierdzenia już nie działa';
         const next=submittedNow&&data?.code==='expired'?'Ta próba potwierdzenia nie została zapisana. Poproś nas o nowy link i sprawdź aktualne ustalenia.':'Poproś nas o sprawdzenie stanu potwierdzenia i nowy link.';
-        state(title,next);return true;
+        linkProblem(title,next);return true;
       }
       return false;
     }
@@ -54,7 +58,7 @@ const apiUrl = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/rezerwacja
     }
     async function load() {
       if(!token&&history.state?.reservationConfirmed===true){showConfirmed();return;}
-      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return state('Ten link do potwierdzenia już nie działa','Otwórz pełny adres z wiadomości lub poproś nas o nowy link.');
+      if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return linkProblem('Niepełny link do potwierdzenia','Otwórz pełny link z najnowszej wiadomości. Jeśli to nie pomoże, poproś nas o nowy link do potwierdzenia.');
       try {
         const res = await request('get');
         const data = await res.json();

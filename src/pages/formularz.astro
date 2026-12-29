@@ -161,7 +161,8 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       .branch-options input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:#078549}
       .branch-options button{background:transparent;color:inherit;text-decoration:underline;border:0;font-size:13px;cursor:pointer}
     </style>
-  </head>
+  <link rel="stylesheet" href="/link-feedback.css" />
+</head>
   <body>
     <main class="page-shell">
       <div class="topbar">
@@ -287,6 +288,10 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
       const showState = (title,text,success=false) => {
         hideSuccessModal();
         card.innerHTML=`<div class="state"><div>${success?'<div class="success-icon">✓</div>':''}<h2>${esc(title)}</h2><p>${esc(text)}</p></div></div>`;
+      };
+      const linkProblem = (title, text) => {
+        hideSuccessModal();
+        card.innerHTML = `<section class="link-feedback" role="status"><h2>${esc(title)}</h2><p>${esc(text)}</p></section>`;
       };
       const showSuccessModal = () => {
         card.inert=true;
@@ -752,7 +757,7 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
         }
       };
       (async()=>{
-        if(token.length<30){showState('Nieprawidłowy link','Otwórz pełny adres z wiadomości lub poproś nas o nowy link do formularza.');return;}
+        if(token.length<30){linkProblem('Niepełny link do formularza','Otwórz pełny link z najnowszej wiadomości. Jeśli to nie pomoże, poproś nas o nowy link do formularza.');return;}
         try{
           if(sessionStorage.length){
             const key=await receiptKey();
@@ -772,9 +777,9 @@ const apiUrl = "https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/formularz-
           const accessMessage=error.status!==429 && !(error.status>=500) && ['Brak uprawnień do formularza.','Link wygasł.','Link został unieważniony.'].includes(error.message);
           if(accessMessage || (error.rejected && (error.code==='expired'||error.code==='cancelled'||error.status===404))){
             const detail=accessMessage?error.message+' ':'';
-            showState('Formularz jest niedostępny',detail+'Poproś nas o nowy link do formularza.');
+            linkProblem('Formularz jest niedostępny',detail+'Poproś nas o nowy link do formularza.');
           }
-          else showState('Nie udało się wczytać formularza','Sprawdź połączenie z internetem i odśwież stronę.');
+          else linkProblem('Nie udało się wczytać formularza','Sprawdź połączenie z internetem i odśwież stronę.');
         }
       })();
     </script>
