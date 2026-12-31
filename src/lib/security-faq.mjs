@@ -18,7 +18,7 @@ export const securityFaq = {
   },
   backups: {
     q: 'Jak często powstają kopie zapasowe i co obejmują?',
-    a: 'W planie Pro Supabase codziennie tworzy kopię bazy. Mamy dostęp do kopii z ostatnich 7 dni. Od 31 grudnia 2026 r. codziennie kopiujemy też zawartość sześciu prywatnych magazynów plików. Historię plików z 7 dni przechowujemy w tym samym projekcie Supabase co oryginały. Te kopie nie gwarantują odtworzenia całego projektu po jego utracie.',
+    a: 'W planie Pro Supabase codziennie tworzy kopię bazy. Mamy dostęp do kopii z ostatnich 7 dni. Od 31 grudnia 2026 r. codziennie kopiujemy też zawartość sześciu prywatnych magazynów plików. Dla kopii plików ustawiliśmy 7-dniowy okres przechowywania. Kopie i oryginały są w tym samym projekcie Supabase. Te kopie nie gwarantują odtworzenia całego projektu po jego utracie.',
   },
   admin: {
     q: 'Czy rejestrujecie dostęp administratora do danych mojej firmy?',
