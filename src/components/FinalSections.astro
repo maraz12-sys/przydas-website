@@ -1,4 +1,6 @@
 ---
+import { securityFaq } from '../lib/security-faq.mjs';
+
 const comparisonSections = [
   {
     title: 'Kalendarz i rezerwacje',
@@ -282,11 +284,12 @@ const faq = [
   <div class="shell">
     <div class="section-head trust-head">
       <span class="eyebrow-text">Dla firm animacyjnych</span>
-      <h2>Narzędzia do pracy Twojej firmy.</h2>
+      <h2>Jak Przydaś oszczędza czas i&nbsp;chroni&nbsp;dane?</h2>
       <p>
-        Zapisujesz zlecenie, dobierasz zespół, przygotowujesz realizację i rozliczasz pracę.
-        Dane klienta oraz wcześniejsze ustalenia masz pod ręką przy następnym kontakcie.
+        Klient wypełnia formularz, a Ty sprawdzasz odpowiedzi i tworzysz rezerwację bez przepisywania danych.
+        Decydujesz, kto w zespole może zobaczyć szczegóły.
       </p>
+      <a class="button button-secondary" href="#bezpieczenstwo">7 pytań o bezpieczeństwo</a>
     </div>
 
     <div class="trust-grid">
@@ -358,7 +361,7 @@ const faq = [
 <script type="application/ld+json" set:html={JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map((item) => ({
+  mainEntity: [...faq, ...Object.values(securityFaq)].map((item) => ({
     '@type': 'Question',
     name: item.q,
     acceptedAnswer: { '@type': 'Answer', text: item.a },

@@ -1,4 +1,6 @@
 ---
+import { securityFaq } from '../lib/security-faq.mjs';
+
 const legalCards = [
   {
     eyebrow: 'Kontakt',
@@ -39,13 +41,6 @@ const legalCards = [
     ],
   },
 ];
-
-const securityFaq = [
-  ['Czy dane różnych firm są od siebie oddzielone?', 'Tak. Dane każdej firmy są oddzielone, a użytkownik widzi tylko informacje, do których ma nadany dostęp.'],
-  ['Gdzie znajdują się podstawowe dane?', 'Podstawowe dane Przydasia są przechowywane w europejskim centrum danych.'],
-  ['Co w przypadku utraty hasła lub podejrzanego logowania?', 'Przydaś obsługuje zaufane urządzenia i dodatkową weryfikację kodem w obszarach, które tego wymagają. Po resecie hasła wcześniejsze zaufanie do urządzeń i sesji jest unieważniane. Incydenty można zgłaszać na dedykowany adres bezpieczeństwa.'],
-  ['Jak podchodzimy do kopii zapasowych?', 'Kopia danych organizacji jest oddzielona od plików przechowywanych w prywatnej przestrzeni plików. Zakres eksportu opisujemy wprost, żeby kopii danych nie traktować jako kopii wszystkich plików.'],
-];
 ---
 
 <section class="legal-hub" id="formalnosci">
@@ -69,17 +64,17 @@ const securityFaq = [
       ))}
     </div>
 
-    <div class="security-faq">
+    <div class="security-faq" id="bezpieczenstwo">
       <div class="security-faq-copy">
-        <span>Najczęstsze pytania o dane</span>
-        <h3>Jak chronimy Twoje dane?</h3>
-        <p>Odpowiedzi na pytania o dostęp do danych, zabezpieczenia kont i kopie zapasowe.</p>
+        <span>7 pytań o bezpieczeństwo</span>
+        <h3>Jak chronimy Twoje&nbsp;dane?</h3>
+        <p>Główną bazę i prywatne pliki przechowujemy w Unii Europejskiej. Dane firm są od siebie oddzielone. Każda osoba w zespole ma własne konto i dostęp zgodny z uprawnieniami.</p>
         <a href="/bezpieczenstwo">Pełna informacja o bezpieczeństwie →</a>
       </div>
       <div class="security-faq-list">
-        {securityFaq.map(([q, a]) => (
+        {Object.values(securityFaq).map(({ q, a }) => (
           <details>
-            <summary>{q}<span>+</span></summary>
+            <summary>{q}<span aria-hidden="true">+</span></summary>
             <p>{a}</p>
           </details>
         ))}
@@ -158,7 +153,8 @@ const securityFaq = [
   .security-faq { margin-top:18px; padding:30px; display:grid; grid-template-columns:.8fr 1.2fr; gap:54px; border:1px solid #d9e5df; border-radius:22px; background:#10201a; color:#fff; }
   .security-faq-copy h3 { margin:10px 0 12px; font-size:32px; letter-spacing:-.035em; }
   .security-faq-copy p { color:#aebfb6; font-size:14px; line-height:1.6; }
-  .security-faq-copy a { display:inline-block; margin-top:12px; color:#8fe0b9; font-size:12px; font-weight:800; text-decoration:none; }
+  .security-faq-copy > span,.security-faq-copy a { color:#8fe0b9; }
+  .security-faq-copy a { display:inline-block; margin-top:12px; font-size:12px; font-weight:800; text-decoration:none; }
   .security-faq-list details { border-bottom:1px solid #2d4439; }
   .security-faq-list summary { padding:17px 0; display:flex; justify-content:space-between; gap:20px; cursor:pointer; list-style:none; font-size:13px; font-weight:800; }
   .security-faq-list summary::-webkit-details-marker { display:none; }
