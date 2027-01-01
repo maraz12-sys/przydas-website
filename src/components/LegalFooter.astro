@@ -27,7 +27,7 @@ const legalCards = [
     title: 'Ochrona kont i danych.',
     text: 'Sprawdź zasady dostępu do danych, zabezpieczenia kont i ochronę plików.',
     links: [
-      ['Jak chronimy dane', '/bezpieczenstwo'],
+      ['Jak chronimy dane', '/bezpieczenstwo/'],
       ['Zgłoś incydent', 'mailto:bezpieczenstwo@xn--przyda-8ib.pl'],
     ],
   },
@@ -66,10 +66,11 @@ const legalCards = [
 
     <div class="security-faq" id="bezpieczenstwo">
       <div class="security-faq-copy">
-        <span>7 pytań o bezpieczeństwo</span>
+        <span>{Object.keys(securityFaq).length} pytań o bezpieczeństwo</span>
         <h3>Jak chronimy Twoje&nbsp;dane?</h3>
-        <p>Główną bazę i prywatne pliki przechowujemy w Unii Europejskiej. Dane firm są od siebie oddzielone. Każda osoba w zespole ma własne konto i dostęp zgodny z uprawnieniami.</p>
-        <a href="/bezpieczenstwo">Pełna informacja o bezpieczeństwie →</a>
+        <p>Główną bazę i prywatne pliki przechowujemy w Irlandii. Dostęp w zespole zależy od roli i uprawnień. Codziennie tworzymy kopie bazy i osobno zapisujemy nowe oraz zmienione pliki.</p>
+        <a href="/bezpieczenstwo/">Zobacz centrum bezpieczeństwa →</a>
+        <img class="security-illustration" src="/security-shield.svg" width="270" height="153" alt="" loading="lazy" decoding="async" />
       </div>
       <div class="security-faq-list">
         {Object.values(securityFaq).map(({ q, a }) => (
@@ -118,7 +119,7 @@ const legalCards = [
       <a href="/platnosci">Płatności i PayU</a>
       <a href="/cookies">Cookies i pamięć urządzenia</a>
       <a href="/podprocesorzy">Podprocesorzy</a>
-      <a href="/bezpieczenstwo">Bezpieczeństwo danych</a>
+      <a href="/bezpieczenstwo/">Bezpieczeństwo danych</a>
     </div>
   </div>
 
@@ -152,15 +153,20 @@ const legalCards = [
   .legal-links b { color:#087f53; }
   .security-faq { margin-top:18px; padding:30px; display:grid; grid-template-columns:.8fr 1.2fr; gap:54px; border:1px solid #d9e5df; border-radius:22px; background:#10201a; color:#fff; }
   .security-faq-copy h3 { margin:10px 0 12px; font-size:32px; letter-spacing:-.035em; }
-  .security-faq-copy p { color:#aebfb6; font-size:14px; line-height:1.6; }
+  .security-faq-copy p { margin:0 0 8px; color:#c3d4ca; font-size:15px; line-height:1.6; }
   .security-faq-copy > span,.security-faq-copy a { color:#8fe0b9; }
-  .security-faq-copy a { display:inline-block; margin-top:12px; font-size:12px; font-weight:800; text-decoration:none; }
+  .security-faq-copy a { display:inline-flex; min-height:44px; align-items:center; font-size:15px; font-weight:600; text-decoration:none; }
+  .security-faq-copy a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .security-faq-copy > span { font-weight:600; font-size:12px; }
+  .security-illustration { display:block; margin:16px auto 0; width:min(270px,90%); height:auto; }
+  .security-faq :is(summary, a):focus-visible { outline:2px solid #8fe0b9; outline-offset:3px; border-radius:4px; }
+  .security-faq-list details[open] summary { color:#8fe0b9; }
   .security-faq-list details { border-bottom:1px solid #2d4439; }
-  .security-faq-list summary { padding:17px 0; display:flex; justify-content:space-between; gap:20px; cursor:pointer; list-style:none; font-size:13px; font-weight:800; }
+  .security-faq-list summary { padding:14px 0; display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; list-style:none; font-size:15px; font-weight:600; line-height:1.45; }
   .security-faq-list summary::-webkit-details-marker { display:none; }
-  .security-faq-list summary span { color:#8fe0b9; font-size:18px; }
+  .security-faq-list summary span { flex-shrink:0; color:#8fe0b9; font-size:18px; }
   .security-faq-list details[open] summary span { transform:rotate(45deg); }
-  .security-faq-list p { margin:-4px 28px 17px 0; color:#aebfb6; font-size:12px; line-height:1.65; }
+  .security-faq-list p { margin:8px 28px 17px 0; color:#c3d4ca; font-size:14px; line-height:1.65; }
   .complete-footer { background:#0b1712; color:#fff; }
   .footer-top { padding:58px 0 42px; display:grid; grid-template-columns:1.5fr repeat(3,1fr); gap:50px; }
   .footer-brand-new { display:flex; gap:12px; align-items:center; color:#fff; text-decoration:none; }
@@ -181,7 +187,8 @@ const legalCards = [
   @media (max-width:960px) {
     .footer-contact-strip { grid-template-columns:repeat(2,1fr); }
     .legal-hub-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .security-faq { grid-template-columns:1fr; gap:24px; }
+    .security-faq { grid-template-columns:1fr; gap:12px; }
+    .security-illustration { display:none; }
     .footer-top { grid-template-columns:1.4fr repeat(2,1fr); }
     .footer-column:last-child { grid-column:2 / 4; }
   }

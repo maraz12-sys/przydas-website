@@ -7,6 +7,7 @@ const {
   version = '2.0',
   draft = false,
 } = Astro.props;
+const hub = Astro.slots.has('hub');
 ---
 <!doctype html>
 <html lang="pl">
@@ -18,23 +19,25 @@ const {
     <meta name="theme-color" content="#087f53" />
     <title>{title} | Przydaś</title>
     <link rel="icon" href="/przydas-mark.svg" type="image/svg+xml" />
+    <slot name="head" />
   </head>
-  <body>
+  <body class:list={[{ "security-page": hub }]}>
     <header class="legal-header">
       <div class="legal-shell nav">
         <a class="brand" href="/" aria-label="Wróć na stronę Przydasia">
           <img src="/przydas-mark.svg" alt="" />
-          <strong>Przydaś</strong>
+          <strong>Przydaś{hub && <span class="period">.</span>}</strong>
         </a>
         <nav aria-label="Dokumenty i kontakt">
           <a href="/kontakt">Kontakt</a>
-          <a href="/bezpieczenstwo">Bezpieczeństwo</a>
+          <a href="/bezpieczenstwo/" aria-current={hub ? "page" : undefined}>Bezpieczeństwo</a>
           <a href="/polityka-prywatnosci">Prywatność</a>
           <a class="back" href="/">← Strona główna</a>
         </nav>
       </div>
     </header>
 
+    {hub ? <slot name="hub" /> : (
     <main class="legal-shell legal-main">
       {draft && <aside class="draft-notice"><strong>Projekt do sprawdzenia. Nie obowiązuje.</strong><p>Treść wymaga zatwierdzenia i osobnej publikacji. Nie zastępuje dokumentów zaakceptowanych przez użytkowników.</p><a href="/podglad-prawny/przeglad/">Wszystkie przygotowane zmiany</a></aside>}
       <div class="legal-hero">
@@ -51,6 +54,7 @@ const {
         <slot />
       </article>
     </main>
+    )}
 
     <footer class="legal-footer">
       <div class="legal-shell footer-inner">
@@ -66,7 +70,7 @@ const {
           <a href="/cookies">Cookies</a>
           <a href="/podprocesorzy">Podprocesorzy</a>
           <a href="/zglos-nielegalna-tresc">Nielegalne treści</a>
-          <a href="/bezpieczenstwo">Bezpieczeństwo</a>
+          <a href="/bezpieczenstwo/">Bezpieczeństwo</a>
           <a href="/kontakt">Kontakt</a>
         </nav>
       </div>

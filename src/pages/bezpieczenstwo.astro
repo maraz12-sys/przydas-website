@@ -1,68 +1,267 @@
 ---
-import { securityFaq } from '../lib/security-faq.mjs';
 import LegalLayout from '../layouts/LegalLayout.astro';
+import Icon from '../components/SecurityIcon.astro';
+import { securityFaq } from '../lib/security-faq.mjs';
+
+const title = 'Centrum bezpieczeństwa';
+const description = 'Sprawdź, jak Przydaś chroni dane klientów i zespołu, kto ma do nich dostęp i co można odzyskać po awarii.';
+const url = 'https://xn--przyda-8ib.pl/bezpieczenstwo/';
+const topics = [
+  ['encryption', 'lock', 'Szyfrowanie w Supabase', 'https://supabase.com/security'],
+  ['passwords', 'key', 'Ochrona haseł w Supabase', 'https://supabase.com/docs/guides/auth/password-security'],
+  ['devices', 'device'],
+  ['backups', 'database', 'Kopie bazy danych w Supabase', 'https://supabase.com/docs/guides/platform/backups'],
+  ['restore', 'restore', 'Wynik próby odtworzenia', '#test-odtwarzania'],
+  ['admin', 'user'],
+  ['testing', 'shield'],
+  ['incidents', 'alert', 'Umowa powierzenia, § 7', '/umowa-powierzenia/'],
+] as const;
+const docs = [
+  ['Polityka prywatności', '/polityka-prywatnosci/'],
+  ['Umowa powierzenia danych', '/umowa-powierzenia/'],
+  ['Podprocesorzy i dostawcy', '/podprocesorzy/'],
+  ['Eksport danych firmy', '/eksport-danych/'],
+];
 ---
-<LegalLayout
-  title="Bezpieczeństwo danych"
-  description="Jak Przydaś chroni dane klientów i zespołu? Sprawdź, jak działają szyfrowanie, logowanie i kopie zapasowe oraz kiedy informujemy o naruszeniu."
-  eyebrow="Ochrona danych w Przydasiu"
-  updated="31.12.2026"
-  version="2.3"
->
-  <div class="callout"><strong>Najważniejsze</strong><p>W Przydasiu decydujesz, do jakich danych ma dostęp Twój zespół. Uprawnienia sprawdzamy również na serwerze. Stosujemy kilka zabezpieczeń, ale żaden system internetowy nie wyklucza wszystkich zagrożeń.</p></div>
-
-  <h2>1. Infrastruktura i lokalizacja danych</h2>
-  <p>Podstawowa baza danych i prywatne obszary plików produkcyjnego projektu Przydasia są utrzymywane w wybranym europejskim regionie infrastruktury Supabase. Niektóre usługi pomocnicze, takie jak dostarczanie poczty transakcyjnej lub ochrona ruchu sieciowego, mogą korzystać z infrastruktury poza EOG na zasadach opisanych w <a href="/podprocesorzy">informacji o podprocesorach</a>.</p>
-
-  <h2>2. Oddzielenie Organizacji</h2>
-  <p>Dostęp do danych jest ograniczany na poziomie backendu, m.in. przez reguły dostępu do danych, kontrolowane funkcje serwerowe i sprawdzanie przynależności użytkownika do Organizacji. Interfejs nie jest jedyną granicą bezpieczeństwa.</p>
-  <div class="grid">
-    <div class="mini"><strong>Oddzielne dane firm</strong><p>Żądania dotyczące danych Organizacji są sprawdzane pod kątem tożsamości i przynależności użytkownika. Mechanizmy są testowane również scenariuszami prób dostępu do cudzej Organizacji.</p></div>
-    <div class="mini"><strong>Role i uprawnienia</strong><p>Właściciel, menedżer, pracownik i osoby o ograniczonym zakresie dostępu nie muszą mieć tych samych możliwości odczytu i edycji.</p></div>
-  </div>
-
-  <h2>3. {securityFaq.encryption.q}</h2>
-  <p>{securityFaq.encryption.a}</p>
-  <p>Strona i aplikacja działają przez HTTPS. Prywatne pliki udostępniamy po sprawdzeniu uprawnień, w tym przez odnośniki ważne przez określony czas. Więcej szczegółów podaje <a href="https://supabase.com/security">Supabase w opisie zabezpieczeń</a>.</p>
-  <p>Sam fakt posiadania adresu lub identyfikatora zasobu nie powinien wystarczać do odczytu danych należących do innej Organizacji.</p>
-
-  <h2>4. Płatności kartą</h2>
-  <p>Dane karty są wprowadzane bezpośrednio w bezpiecznym formularzu PayU (Secure Form) ładowanym z infrastruktury PayU. Przydaś nie odbiera ani nie zapisuje pełnego numeru karty ani kodu CVV/CVC. Po udanym zapisaniu karty PayU posługuje się tokenem płatniczym. W bazie Przydasia przechowujemy jedynie dane potrzebne do obsługi Subskrypcji, takie jak zamaskowany numer karty, termin ważności i zabezpieczony skrót identyfikatora tokenu.</p>
-  <p>Pierwsza płatność rozpoczynająca cykl wymaga obecności użytkownika i może wymagać uwierzytelnienia 3D Secure. Kolejne obciążenia wykonywane są wyłącznie dla aktywnej zgody na płatności cykliczne. Odwołanie zgody blokuje przyszłe obciążenia po stronie Przydasia.</p>
-
-  <h2>5. Konta, hasła i urządzenia</h2>
-  <h3>{securityFaq.passwords.q}</h3>
-  <p>{securityFaq.passwords.a}</p>
-  <p><a href="https://supabase.com/docs/guides/auth/password-security">Jak Supabase Auth przechowuje hasła</a></p>
-  <h3>{securityFaq.devices.q}</h3>
-  <p>{securityFaq.devices.a}</p>
-  <p>Niektóre operacje wymagają dodatkowego potwierdzenia. Reset hasła unieważnia wcześniejsze potwierdzenia zaufania i sesje objęte tym mechanizmem. Chroń też swoją skrzynkę e-mail, urządzenie i dane logowania.</p>
-
-  <h2>6. Uprawnienia Planu nie są tylko elementem interfejsu</h2>
-  <p>Dostęp do funkcji zależnych od Planu jest sprawdzany również po stronie backendu dla krytycznych operacji. Ukrycie przycisku nie jest traktowane jako wystarczające zabezpieczenie przed użyciem funkcji spoza aktywnego Planu.</p>
-
-  <h2>7. {securityFaq.backups.q}</h2>
-  <p>{securityFaq.backups.a}</p>
-  <p><a href="https://supabase.com/docs/guides/platform/backups">Kopia bazy w Supabase</a> zawiera informacje o plikach. Ich zawartość trafia do osobnej, prywatnej kopii. Zmiany wprowadzone po ostatniej udanej kopii mogą zostać utracone.</p>
-  <h3>Eksport danych firmy</h3>
-  <p>Kopia danych Organizacji dostępna w aplikacji jest eksportem określonych danych biznesowych. Nie należy utożsamiać jej z pełną techniczną kopią całej infrastruktury ani z kopią wszystkich plików w prywatnych zasobach.</p>
-  <p>Mechanizmy eksportu, retencji, plików i odtwarzania są od siebie rozdzielone. Klient powinien pobierać ważne eksporty zgodnie z potrzebami swojej działalności i własną polityką ciągłości działania.</p>
-
-  <h2>8. Sejf dokumentów i dane wysokiego ryzyka</h2>
-  <p>Sejf dokumentów zapewnia bardziej ograniczony dostęp i rejestrowanie wybranych operacji niż zwykłe obszary plików. Nie zmienia to obowiązków Klienta wynikających z RODO i innych przepisów - umieszczenie dokumentu w Sejfie nie tworzy podstawy prawnej do jego przetwarzania.</p>
-  <p>Do zwykłych modułów nie należy wprowadzać PESEL, informacji z KRK, pełnych dokumentów tożsamości, danych zdrowotnych ani innych danych wysokiego ryzyka bez rzeczywistej potrzeby i właściwej podstawy prawnej. Przydaś nie powinien być traktowany jako system antywirusowy. Pliki z nieznanego źródła należy weryfikować przed otwarciem.</p>
-
-  <h2>9. {securityFaq.admin.q}</h2>
-  <p>{securityFaq.admin.a}</p>
-  <p>Dostęp administracyjny powinien być wykorzystywany wyłącznie w uzasadnionych sytuacjach, np. do obsługi incydentu, wykonania obowiązku prawnego lub rozwiązania problemu technicznego, i ograniczony do zakresu potrzebnego do realizacji danego celu.</p>
-
-  <h2>10. {securityFaq.testing.q}</h2>
-  <p>{securityFaq.testing.a}</p>
-  <p>Zabezpieczenia mogą być aktualizowane wraz z rozwojem produktu, zmianą zagrożeń i infrastruktury. Przed wdrożeniami produkcyjnymi stosujemy testy regresyjne obejmujące m.in. kontrolę dostępu, krytyczne funkcje backendowe i wybrane scenariusze negatywne.</p>
-
-  <h2>11. {securityFaq.incidents.q}</h2>
-  <p>{securityFaq.incidents.a}</p>
-  <p>Obowiązki wobec Twojej firmy określa <a href="/umowa-powierzenia">umowa powierzenia przetwarzania danych</a>.</p>
-  <h3>Jak zgłosić incydent?</h3>
-  <p>Jeżeli zauważysz podejrzane logowanie, możliwy wyciek danych, nieprawidłowy dostęp albo inną sytuację bezpieczeństwa, napisz na <a href="mailto:bezpieczenstwo@xn--przyda-8ib.pl">bezpieczenstwo@przydaś.pl</a>. W zgłoszeniu nie przesyłaj hasła, kodu jednorazowego ani danych karty płatniczej.</p>
+<LegalLayout title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={url} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title + ' | Przydaś'} />
+    <meta property="og:description" content={description} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context':'https://schema.org', '@type':'WebPage', name:title, description, url,
+      dateModified:'2027-01-01', inLanguage:'pl-PL',
+      isPartOf:{'@type':'WebSite', name:'Przydaś', url:'https://xn--przyda-8ib.pl/'}
+    })}></script>
+  </Fragment>
+  <main slot="hub" class="hub">
+    <header class="intro">
+      <div class="legal-shell cover">
+        <div class="intro-copy">
+          <h1>Centrum bezpieczeństwa<span>.</span></h1>
+          <p>Jak chronimy dane Twojej firmy, klientów i zespołu? Sprawdź, kto ma do nich dostęp i co można odzyskać po awarii.</p>
+          <div class="stamp"><Icon name="calendar" size={16}/> <span>Aktualizacja <time datetime="2027-01-01">1 stycznia 2027</time></span><i></i>Wersja 2.4</div>
+        </div>
+        <img class="illustration" src="/security-shield.svg" width="370" height="210" alt="" />
+      </div>
+    </header>
+    <div class="legal-shell content">
+      <section class="qa" aria-labelledby="questions">
+        <h2 id="questions">Najczęstsze pytania</h2>
+        <div class="panel questions">
+          {topics.map(([id, icon, more, href]) => (
+            <details id={id} open={id === 'encryption'}>
+              <summary><span class="icon"><Icon name={icon} /></span><span>{securityFaq[id].q}</span><span class="arrow"><Icon name="down" size={18}/></span></summary>
+              <div class="answer">
+                <p>{securityFaq[id].a}</p>
+                {id === 'devices' && <p>Po potwierdzeniu jednorazowym kodem z e-maila przeglądarka może pozostać zaufana przez 180 dni. W tym czasie możesz się w niej logować bez ponownego podawania kodu z poczty. Po resecie hasła przez link z wiadomości cofamy zaufanie do zapisanych urządzeń. Zabezpiecz też swoją skrzynkę pocztową.</p>}
+                {id === 'backups' && <p>Kopia bazy zawiera informacje o plikach. Same pliki z sześciu magazynów trafiają do osobnego, prywatnego magazynu w tym samym projekcie Supabase. Każda kopia odzwierciedla stan z chwili jej wykonania.</p>}
+                {id === 'admin' && <p>Ten rejestr obejmuje m.in. obsługę organizacji i subskrypcji. Nie zapewnia pełnej historii bezpośrednich wejść do bazy ani do konsoli dostawcy. Może też nie zawierać prób odrzuconych przed rozpoczęciem operacji lub zmian wycofanych przez bazę.</p>}
+                {href && <a class="source" href={href}>{more}<Icon name={href.startsWith('https:') ? 'out' : 'arrow'} size={16}/></a>}
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+      <aside class="resources" aria-label="Wynik testu i dokumenty">
+        <section class="panel evidence" id="test-odtwarzania" tabindex="-1">
+          <div class="test-date"><Icon name="restore" size={18}/> Test wewnętrzny <i></i> <time datetime="2026-12-31">31.12.2026</time></div>
+          <h2>Próba odtworzenia danych</h2>
+          <p>Na fikcyjnych danych sprawdziliśmy, czy po odtworzeniu kopii można ponownie otworzyć rezerwację.</p>
+          <ul>
+            {['Odtworzyliśmy bazę danych', 'Odzyskaliśmy 44 z 44 plików', 'Sprawdziliśmy dane rezerwacji'].map((line) => <li><span><Icon name="tick" size={14}/></span>{line}</li>)}
+          </ul>
+          <details class="proof">
+            <summary><span class="closed">Jak przebiegał test?</span><span class="opened">Zwiń opis testu</span><span class="arrow"><Icon name="down" size={17}/></span></summary>
+            <p>Próbę wykonaliśmy na jednym komputerze w środowisku testowym. Po odłączeniu źródła danych odtworzyliśmy zaszyfrowaną kopię. Porównanie 350 tabel nie wykazało różnic. Przywróciliśmy także 44 pliki z sześciu magazynów.</p>
+            <p>Po zalogowaniu do Przydasia otworzyliśmy rezerwację. Nazwa kontrahenta, termin i kwota zgadzały się z danymi sprzed próby.</p>
+          </details>
+        </section>
+        <nav class="panel documents" aria-label="Dokumenty dotyczące bezpieczeństwa">
+          <h2>Dokumenty</h2>
+          {docs.map(([label, link]) => <a href={link}><Icon name="file" size={17}/><span>{label}</span><Icon name="next" size={16}/></a>)}
+        </nav>
+        <section class="contact panel" id="zgloszenie">
+          <h2>Zgłoś incydent</h2>
+          <p>Widzisz podejrzane logowanie lub dostęp do cudzych danych? Napisz, co się stało i kiedy. Pomiń dane klientów, hasła, kody i numery kart. Jeśli wiadomość wróci, skorzystaj z <a href="/kontakt/">kontaktu ze wsparciem</a>.</p>
+          <a class="source" href="mailto:bezpieczenstwo@xn--przyda-8ib.pl"><Icon name="mail" size={17}/>bezpieczenstwo@przydaś.pl</a>
+        </section>
+      </aside>
+      <section class="practice" aria-labelledby="access">
+        <h2 id="access">Dostęp do danych w praktyce</h2>
+        <div class="panel context">
+          <details>
+            <summary>Gdzie są przechowywane dane?<span class="arrow"><Icon name="down" size={18}/></span></summary>
+            <p>Nasza główna baza danych i prywatne pliki znajdują się w regionie Supabase w Irlandii. Niektóre usługi, np. wysyłka poczty i ochrona ruchu, mogą korzystać z infrastruktury poza Europejskim Obszarem Gospodarczym. Sprawdź <a href="/podprocesorzy/">listę dostawców</a>.</p>
+          </details>
+          <details>
+            <summary>Kto może zobaczyć dane mojej firmy?<span class="arrow"><Icon name="down" size={18}/></span></summary>
+            <p>Przy dostępie do danych firmy przez konto sprawdzamy na serwerze tożsamość użytkownika, jego przynależność do firmy i uprawnienia. Właściciel, menedżer i pracownik mogą widzieć różne informacje. Sam numer rezerwacji nie uprawnia do jej odczytu.</p>
+            <p>Po sprawdzeniu uprawnień udostępniamy prywatne pliki m.in. przez czasowe odnośniki. Nie przekazuj ich innym osobom. Każdy, kto ma taki link, może go użyć do czasu jego wygaśnięcia.</p>
+          </details>
+          <details>
+            <summary>Jakie informacje wpisywać do rezerwacji?<span class="arrow"><Icon name="down" size={18}/></span></summary>
+            <p>Zapisuj tylko potrzebne informacje. Jeśli do zaplanowania zabaw wystarcza liczba dzieci i przedział wiekowy, pomiń imiona oraz daty urodzenia.</p>
+            <p>Nie wpisuj w zwykłych polach rezerwacji numerów PESEL, informacji z KRK ani danych o zdrowiu. Nie dołączaj tam kopii dokumentów tożsamości. Sejf dokumentów ogranicza dostęp i rejestruje wybrane operacje, ale Twoja firma nadal musi mieć podstawę prawną do przetwarzania danych. Pliki z nieznanych źródeł sprawdzaj przed otwarciem.</p>
+          </details>
+          <details>
+            <summary>Jak chronione są płatności kartą?<span class="arrow"><Icon name="down" size={18}/></span></summary>
+            <p>Dane karty wpisujesz do formularza PayU (Secure Form). Przydaś nie odbiera ani nie zapisuje pełnego numeru karty ani kodu CVV/CVC. Po zapisaniu karty PayU używa tokenu. W bazie Przydasia pozostają dane potrzebne do obsługi subskrypcji, m.in. zamaskowany numer karty, data ważności i zabezpieczony skrót identyfikatora tokenu.</p>
+            <p>Pierwszą płatność zatwierdzasz osobiście. Bank może poprosić Cię o dodatkowe potwierdzenie. Automatyczne odnowienie wymaga osobnej zgody właściciela. Możesz ją wycofać w sekcji „Plan i płatności”.</p>
+          </details>
+          <details>
+            <summary>Co zawiera eksport danych firmy?<span class="arrow"><Icon name="down" size={18}/></span></summary>
+            <p>Właściciel po potwierdzeniu sesji kodem z aplikacji może pobrać archiwum z danymi firmy, m.in. rezerwacjami i historią rozliczeń. Przy zakończeniu usługi archiwum ZIP zawiera również listę plików. Same pliki pobierasz osobno. Zabezpiecz pobrane kopie. <a href="/eksport-danych/">Sprawdź zakres eksportu</a>.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
 </LegalLayout>
+
+<style is:global>
+  .security-page {
+    --green: #087f53;
+    --ink: #10251c;
+    --body: #40574d;
+    --deep: #076645;
+    --line: #dce8e1;
+    --mint: #e9f7ef;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f7faf8;
+    color: var(--ink);
+  }
+  .security-page .legal-shell { width: min(1120px, 100% - 72px); }
+  .security-page .nav { min-height: 68px; }
+  .security-page .brand { gap: 7px; color: #0c1712; font-size: 23px; letter-spacing: -.04em; }
+  .security-page .brand strong { font-weight: 800; }
+  .security-page .nav nav { font-weight: 600; font-size: 14px; gap: 28px; }
+  .security-page .nav nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .security-page .back { border-radius: 9px; padding: 8px 15px; }
+  .security-page .period, .security-page [aria-current="page"], .hub h1 span { color: var(--green); }
+  .security-page :is(a, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 5px;
+  }
+  .hub :is(h1, h2, p, ul) { margin: 0; }
+  .hub :is(details, section) { scroll-margin-block-start: 88px; }
+  .hub svg { flex: none; display: block; }
+  .hub .intro {
+    background: radial-gradient(ellipse 42% 140% at 81% 58%, #d7f4e3, transparent 95%),
+                linear-gradient(110deg, #f3fbf6, #ebf8ee);
+    border-bottom: 1px solid #d5e9dd;
+  }
+  .hub .cover { display: flex; position: relative; align-items: center; justify-content: space-between; gap: 16px; }
+  .hub .intro-copy { padding: 36px 0 35px; }
+  .hub h1 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -.045em; line-height: 1.12; font-weight: 750; }
+  .hub h2 { font-size: 23px; line-height: 1.26; letter-spacing: -.026em; font-weight: 700; }
+  .hub p { color: var(--body); line-height: 1.6; font-size: 15px; }
+  .hub .intro-copy p { margin: 13px 0 17px; max-width: 610px; line-height: 1.55; font-size: 17px; text-wrap: pretty; }
+  .hub .stamp, .hub .test-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; line-height: 1.45; color: #50675b; font-size: 13px; font-weight: 500; }
+  .hub .stamp svg { color: var(--green); }
+  .hub i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin: 0 3px; }
+  .hub .illustration { width: 32%; height: auto; margin: 0 1.5%; }
+  .hub .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 33%);
+    grid-template-areas: "questions resources" "practice resources";
+    grid-template-rows: auto 1fr;
+    column-gap: 32px;
+    row-gap: 28px;
+    padding: 32px 0 56px;
+    align-items: start;
+  }
+  .hub .qa { grid-area: questions; }
+  .hub .practice { grid-area: practice; }
+  .hub .resources { grid-area: resources; display: grid; gap: 18px; }
+  .hub .panel { padding: 0 24px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 4px 12px #16382803; }
+  .hub .questions, .hub .context { margin-top: 16px; }
+  .hub details + details { border-top: 1px solid #e4ede8; }
+  .hub summary { list-style: none; cursor: pointer; display: flex; gap: 14px; align-items: center; min-height: 61px; padding: 11px 0; font-size: 16px; font-weight: 600; letter-spacing: -.012em; line-height: 1.4; }
+  .hub summary::-webkit-details-marker { display: none; }
+  .hub summary:hover, .hub details[open] > summary { color: var(--deep); }
+  .hub .icon, .hub .arrow, .hub li span { flex: none; display: inline-grid; place-items: center; color: var(--green); }
+  .hub .icon { width: 34px; height: 34px; border-radius: 10px; background: var(--mint); }
+  .hub .arrow { margin-left: auto; color: #557164; }
+  .hub details[open] > summary .arrow { transform: rotate(180deg); color: var(--green); }
+  .hub .answer { padding: 0 25px 13px 48px; }
+  .hub .answer p + p, .hub .context p + p { padding-top: 8px; }
+  .hub .context p:last-child { padding-bottom: 20px; }
+  .hub a { color: var(--deep); font-weight: 600; text-underline-offset: 3px; }
+  .hub .source { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin-top: 5px; font-size: 14px; }
+  .hub .source:hover, .hub .documents a:hover span { text-decoration: underline; }
+  .hub .resources > *, .hub .contact { padding: 23px 24px; }
+  .hub .resources h2, .hub .contact h2 { font-size: 20px; }
+  .hub .resources p, .hub .contact p { font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+  .hub .evidence { background: linear-gradient(125deg,#ebf9f0,#e2f5eb); border-color: #bedfce; }
+  .hub .test-date { font-weight: 600; letter-spacing: .005em; margin-bottom: 14px; color: var(--deep); }
+  .hub .evidence ul { list-style: none; padding: 16px 0 18px; display: grid; gap: 9px; }
+  .hub li { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 500; line-height: 1.45; }
+  .hub li span { width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: white; }
+  .hub li svg { stroke-width: 2.5; }
+  .hub .proof { border-top: 1px solid #c5e1d1; }
+  .hub .proof summary { color: var(--deep); min-height: 44px; font-size: 14px; padding: 12px 0 4px; }
+  .hub .proof[open] .closed, .hub .proof:not([open]) .opened { display: none; }
+  .hub .evidence { padding-bottom: 13px; }
+  .hub .proof p:last-child { margin-bottom: 9px; }
+  .hub .documents { padding-bottom: 12px; }
+  .hub .documents h2 { margin-bottom: 8px; }
+  .hub .documents a { text-decoration: none; display: flex; gap: 10px; align-items: center; min-height: 46px; padding: 8px 0; font-weight: 500; color: var(--ink); font-size: 14px; line-height: 1.45; }
+  .hub .documents svg { color: var(--green); }
+  .hub .documents svg:last-child { margin-left: auto; color: #637a6f; }
+  .hub .documents a + a { border-top: 1px solid #e4ede8; }
+  .hub .contact { padding-block: 20px 14px; }
+  .hub .contact a { font-size: 14px; }
+  .hub .contact .source { overflow-wrap: anywhere; max-width: 100%; }
+  @media (max-width: 1060px) {
+    .security-page .legal-shell { width: calc(100% - 44px); }
+    .hub .content { column-gap: 20px; }
+    .hub .panel { padding-inline: 18px; }
+    .hub .illustration { margin: 0; }
+    .hub summary { font-size: 15px; gap: 10px; }
+    .hub .answer { padding-left: 44px; }
+  }
+  @media (max-width: 850px) {
+    .hub .content { grid-template-columns: minmax(0, 1fr); grid-template-areas: "questions" "resources" "practice"; grid-template-rows: auto; gap: 22px; }
+    .hub .resources { grid-template-columns: 1fr 1fr; align-items: start; }
+    .hub .resources .contact { grid-column: 1/-1; }
+    .security-page .nav nav { gap: 15px; }
+    .hub .intro-copy p { font-size: 16px; }
+    .hub .source { min-height: 44px; }
+  }
+  @media (max-width: 760px) {
+    .security-page .nav { min-height: 60px; gap: 10px; }
+    .security-page .nav nav a:not(.back) { display: none; }
+    .security-page .nav .brand { font-size: 20px; gap: 5px; }
+    .security-page .nav .brand img { width: 28px; height: 28px; }
+    .security-page .back { font-size: 13px; padding: 7px 12px; }
+    .hub .resources { grid-template-columns: 1fr; gap: 14px; }
+    .hub .intro-copy { padding-block: 24px; }
+    .hub .intro-copy p { margin: 12px 0; }
+    .hub .intro-copy { width: 100%; }
+    .hub .illustration { position: absolute; width: 150px; right: -14px; top: 17px; }
+    .hub h1 { width: min-content; font-size: 32px; }
+    .hub .content { padding: 22px 0 36px; }
+    .hub .questions, .hub .context { margin-top: 12px; }
+    .hub h2 { font-size: 20px; }
+  }
+  @media (max-width: 530px) {
+    .security-page .legal-shell { width: calc(100% - 32px); }
+    .hub .intro-copy p { font-size: 15px; line-height: 1.5; }
+    .hub h1 { font-size: clamp(25px,7.25vw,32px); letter-spacing: -.04em; }
+    .hub .illustration { width: 33vw; right: -12px; top: 19px; }
+    .hub .stamp { font-size: 12px; gap: 6px; }
+    .hub .panel { border-radius: 14px; }
+    .hub .questions, .hub .context { padding-inline: 14px; }
+    .hub .answer { padding: 0 0 6px; }
+    .hub .answer p, .hub .context p { font-size: 14px; }
+    .hub .icon { width: 30px; height: 30px; border-radius: 8px; }
+    .hub .icon svg { width: 18px; height: 18px; }
+    .hub summary { gap: 10px; min-height: 56px; padding-block: 13px; }
+    .hub .context summary { gap: 16px; }
+    .hub :is(section, details) { scroll-margin-block-start: 74px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
