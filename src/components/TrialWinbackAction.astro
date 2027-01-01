@@ -21,19 +21,19 @@ const endpoint = 'https://jyzajgbgkqlczjpoxxzt.supabase.co/functions/v1/trial-wi
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title} | Przydaś</title>
+    <title>{activate ? 'Przydaś' : title + ' | Przydaś'}</title>
     <link rel="icon" href="/przydas-mark.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main class="action-card" data-winback-action data-action={action} data-endpoint={endpoint}>
+    <main class="action-card" data-winback-action data-offer-lookup={activate ? "january-2027" : undefined} data-action={action} data-endpoint={endpoint}>
       <div class="brand">
         <span class="brand-mark"><img src="/przydas-mark.svg" width="27" height="27" alt="" /></span>
         <strong>Przydaś</strong>
       </div>
-      <h1>{title}</h1>
-      <p class="description">{description}</p>
+      <h1 hidden={activate}>{title}</h1>
+      <p class="description" hidden={activate}>{description}</p>
       <p class="status" data-winback-status role="status" tabindex="-1"></p>
-      <button type="button" class="primary" data-winback-submit disabled>{buttonLabel}</button>
+      <button type="button" class="primary" data-winback-submit disabled hidden={activate}>{buttonLabel}</button>
       {activate && <a class="primary" href="https://app.xn--przyda-8ib.pl/" data-winback-app hidden>Przejdź do Przydasia</a>}
       <noscript><p>Włącz JavaScript, aby potwierdzić tę operację.</p></noscript>
       <a class="support" href="/kontakt/">Kontakt z Przydasiem</a>
